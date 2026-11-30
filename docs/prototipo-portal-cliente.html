@@ -4,74 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Client portal · prototipo</title>
-<!-- Prototipo del portal del cliente de Custom Websites (2026-11-30). Estático, datos inventados. La barra de arriba
-     («Prototipo») no es del portal: sirve para saltar entre pantallas. Tipografía y colores, los de joelschneider.io. -->
+<!-- Prototipo del portal del cliente de Custom Websites (v2, 2026-11-30, a petición de Joel: menos pantallas).
+     Tres partes: 1) onboarding (datos fiscales), 2) presupuesto + aceptar, con la factura y cómo pagar al momento,
+     3) dashboard como una app: cuatro accesos siempre a la vista (Drive, modo revisión, web publicada, facturas) y una
+     sola barra con el proceso entero. Estático, datos inventados. La barra «Prototipo» de arriba no es del portal:
+     salta entre pantallas (también con #pantalla o #pantalla/pestaña en la URL). -->
 <style>
 @font-face { font-family: 'Geist'; font-weight: 400 600; src: url(../public/fonts/joel/geist.woff2) format('woff2'); }
 @font-face { font-family: 'Geist Mono'; font-weight: 400 500; src: url(../public/fonts/joel/geist-mono.woff2) format('woff2'); }
 :root {
-  --bg: #0B0B0B; --ink: #EDEDEC; --muted: #A3A3A0; --faint: #6E6E6B; --line: rgba(237,237,236,.1); --line2: rgba(237,237,236,.18);
+  --bg: #0B0B0B; --side: #0F0F0E; --ink: #EDEDEC; --muted: #A3A3A0; --faint: #6E6E6B; --line: rgba(237,237,236,.1); --line2: rgba(237,237,236,.18);
   --ok: #3DD68C; --warn: #F5B94A; --card: rgba(237,237,236,.03);
-  --label: 500 11px/1.2 'Geist Mono', ui-monospace, monospace; --ease: cubic-bezier(.22,1,.36,1);
+  --label: 500 11px/1.2 'Geist Mono', ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--ink); text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* Barra del prototipo (no forma parte del portal) */
-.proto { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 10px 16px; background: #1A1A19; border-bottom: 1px solid var(--line2); scrollbar-width: none; }
+.proto { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 10px 16px; background: #1A1A19; border-bottom: 1px solid var(--line2); scrollbar-width: none; }
 .proto b { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--warn); margin-right: 8px; white-space: nowrap; }
 .proto button { flex: none; border: 1px solid var(--line2); background: transparent; border-radius: 99px; padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--muted); white-space: nowrap; }
 .proto button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.proto i { flex: none; width: 1px; height: 18px; background: var(--line2); margin: 0 4px; }
 
-/* Portal */
-.pz { max-width: 1040px; margin: 0 auto; padding: 44px 22px 72px; }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; }
+/* Piezas comunes */
+.lbl { display: block; margin: 0 0 12px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 22px; border-radius: 99px; background: var(--ink); color: var(--bg); border: 0; font-weight: 500; font-size: 15px; text-decoration: none; cursor: pointer; }
+.btn--sec { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
+.btn--peq { min-height: 34px; padding: 6px 14px; font-size: 13.5px; }
+.card { padding: 22px; border: 1px solid var(--line); border-radius: 14px; min-width: 0; background: var(--bg); }
+.card h3 { margin: 0 0 16px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card h3 small, .card h3 a { font: 400 12.5px/1 'Geist', sans-serif; letter-spacing: 0; text-transform: none; color: var(--faint); }
+.card h3 a { color: var(--muted); }
+.tag { font: var(--label); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
+.tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.tag.aviso { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
 .logo { font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
 .logo i { font-style: normal; color: var(--muted); }
-.quien { font-size: 13px; color: var(--muted); }
-.lbl { display: block; margin: 0 0 12px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-h1 { margin: 0 0 6px; font-weight: 500; letter-spacing: -.025em; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.03; text-wrap: balance; }
-.sub { margin: 0 0 36px; color: var(--muted); font-size: 15px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: #2A2A28; display: grid; place-items: center; font-size: 12.5px; font-weight: 500; flex: none; }
 
-/* Progreso */
-.prog ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.prog li { display: flex; flex-direction: column; gap: 10px; color: var(--faint); font-size: 13px; }
-.prog .seg { height: 4px; border-radius: 99px; background: var(--line); }
-.prog li.hecho { color: var(--muted); }
-.prog li.hecho .seg { background: var(--ok); }
-.prog li.actual { color: var(--ink); font-weight: 600; }
-.prog li.actual .seg { background: linear-gradient(90deg, var(--ok) 50%, var(--line) 50%); }
-.prog .movil { display: none; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
-.prog { margin-bottom: 30px; }
+/* La barra del proceso entero: la misma en todas las pantallas */
+.proceso ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.proceso li { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--faint); min-width: 0; }
+.proceso li::before { content: ''; height: 4px; border-radius: 99px; background: var(--line); }
+.proceso li.ya { color: var(--muted); }
+.proceso li.ya::before { background: var(--ok); }
+.proceso li.si { color: var(--ink); font-weight: 600; }
+.proceso li.si::before { background: linear-gradient(90deg, var(--ok) 50%, var(--line) 50%); }
+.proceso .movil { display: none; margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
 
-/* Rejilla: principal + lateral */
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-
-.ahora { padding: 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
-.ahora h2 { margin: 0 0 8px; font-weight: 500; letter-spacing: -.02em; font-size: clamp(25px, 3.6vw, 32px); line-height: 1.1; text-wrap: balance; }
-.ahora > p { margin: 0; color: var(--muted); font-size: 15.5px; }
-.importe { margin: 22px 0 0 !important; color: var(--ink) !important; font-weight: 500; letter-spacing: -.02em; font-size: 40px !important; line-height: 1; font-variant-numeric: tabular-nums; }
-.acc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 26px; }
-.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 22px; border-radius: 99px; background: var(--ink); color: var(--bg); border: 0; font-weight: 500; font-size: 15px; text-decoration: none; cursor: pointer; }
-.btn--sec { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
-.acc > a:not(.btn) { font-size: 15px; }
-
-.card { padding: 22px; border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
-.card h3 { margin: 0 0 14px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; gap: 10px; }
-.card h3 small { font: inherit; color: var(--faint); text-transform: none; letter-spacing: 0; font-family: 'Geist', sans-serif; font-size: 12.5px; }
-
-/* Novedad de Joel */
-.nota { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
-.avatar { width: 36px; height: 36px; border-radius: 50%; background: #2A2A28; display: grid; place-items: center; font-size: 13px; font-weight: 500; }
-.nota p { margin: 0; font-size: 15px; }
-.nota small { display: block; margin-top: 4px; color: var(--faint); font-size: 12.5px; }
-
-/* Formulario */
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; margin-top: 26px; }
+/* ── Partes 1 y 2: pantallas centradas, sin el marco de la app ── */
+.foco { max-width: 640px; margin: 0 auto; padding: 44px 22px 72px; }
+.foco .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+.foco .top small { color: var(--muted); font-size: 13px; }
+.foco .proceso { margin-bottom: 44px; }
+.foco h1 { margin: 0 0 10px; font-weight: 500; letter-spacing: -.025em; font-size: clamp(30px, 6vw, 44px); line-height: 1.04; text-wrap: balance; }
+.foco .intro { margin: 0 0 34px; color: var(--muted); font-size: 16px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
 .form .ancho { grid-column: 1 / -1; }
 .campo label { display: block; margin-bottom: 6px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .campo input, .campo select { width: 100%; min-height: 46px; padding: 10px 14px; background: transparent; border: 1px solid var(--line2); border-radius: 10px; font-size: 15.5px; }
@@ -80,122 +75,235 @@ h1 { margin: 0 0 6px; font-weight: 500; letter-spacing: -.025em; font-size: clam
 .tipo { display: inline-flex; padding: 3px; border: 1px solid var(--line2); border-radius: 99px; }
 .tipo button { border: 0; background: transparent; padding: 7px 16px; border-radius: 99px; font-size: 14px; color: var(--muted); cursor: pointer; }
 .tipo button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.pie-foco { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pie-foco a { color: var(--muted); }
 
-/* Presupuesto corto */
-.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; margin: 24px 0 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cifras { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px 24px; margin: 0; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .cifras dt { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .cifras dd { margin: 0; font-size: 15px; line-height: 1.45; }
-.cifras .grande { font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
+.cifras .grande { font-size: 30px; font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
 .cifras small { color: var(--muted); font-size: 12.5px; }
-.incl { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; font-size: 15px; }
+.incl { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 22px; font-size: 15px; }
 .incl li::before { content: '✓'; color: var(--ok); margin-right: 10px; }
-.casilla { display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; font-size: 14.5px; color: var(--muted); }
+details.mas { margin-top: 18px; font-size: 14.5px; color: var(--muted); }
+details.mas summary { cursor: pointer; }
+details.mas p { margin: 10px 0 0; }
+.aceptar { margin-top: 28px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; }
+.casilla { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: var(--muted); margin: 0 0 18px; }
 .casilla input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); }
 
-/* Listas con estado */
+.ok-grande { width: 44px; height: 44px; border-radius: 50%; background: var(--ok); color: var(--bg); display: grid; place-items: center; margin-bottom: 22px; }
+.factura { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.factura .fila { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.factura .num { font-size: 14px; color: var(--muted); }
+.factura .importe { font-size: 40px; font-weight: 500; letter-spacing: -.02em; line-height: 1; margin: 14px 0 6px; font-variant-numeric: tabular-nums; }
+.factura .acc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.pagar { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; font-size: 14.5px; }
+.pagar dt { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.pagar dd { margin: 0; font-variant-numeric: tabular-nums; }
+.copiar { margin-left: 6px; font-size: 12px; color: var(--muted); border: 1px solid var(--line2); border-radius: 6px; padding: 1px 6px; background: none; cursor: pointer; }
+.siguiente { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+
+/* ── Parte 3: la app ── */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100dvh - 49px); }
+.lado { position: sticky; top: 49px; height: calc(100dvh - 49px); display: flex; flex-direction: column; padding: 24px 14px; background: var(--side); border-right: 1px solid var(--line); }
+.lado .logo { padding: 0 10px; margin-bottom: 28px; }
+.proyecto { padding: 0 10px 20px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.proyecto b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; }
+.proyecto small { color: var(--faint); font-size: 12.5px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14.5px; text-align: left; cursor: pointer; }
+.nav button[aria-current="page"] { background: rgba(237,237,236,.07); color: var(--ink); }
+.nav .badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--warn); color: var(--bg); font: 600 11.5px/20px 'Geist', sans-serif; text-align: center; }
+.lado .contacto { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.lado .contacto small { display: block; color: var(--faint); font-size: 12px; }
+
+.cont { padding: 30px 40px 72px; max-width: 1100px; width: 100%; }
+.cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.cab h1 { margin: 0; font-weight: 500; letter-spacing: -.02em; font-size: 28px; line-height: 1.1; }
+.cab p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.estado { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line2); border-radius: 99px; font-size: 13px; white-space: nowrap; }
+.estado::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.cont .proceso { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 16px; }
+
+/* Los cuatro accesos: siempre a la vista, arriba del todo */
+.accesos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.acceso { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; min-height: 132px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-decoration: none; transition: border-color .2s; }
+@media (hover: hover) and (pointer: fine) { .acceso:not(.off):hover { border-color: var(--line2); } }
+.acceso .ic { width: 38px; height: 38px; border-radius: 10px; background: rgba(237,237,236,.07); display: grid; place-items: center; }
+.acceso .ic svg.i { width: 20px; height: 20px; }
+.acceso .flecha { position: absolute; top: 18px; right: 18px; color: var(--muted); }
+.acceso b { display: block; font-weight: 500; font-size: 16px; }
+.acceso small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.acceso.off { background: transparent; border-style: dashed; }
+.acceso.off .ic, .acceso.off b { color: var(--faint); }
+.acceso.off small { color: var(--faint); }
+.acceso.aviso { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.acceso.aviso small { color: var(--warn); }
+
+.rej { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.rej .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ahora { padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.ahora h2 { margin: 0 0 8px; font-weight: 500; letter-spacing: -.02em; font-size: 24px; line-height: 1.15; }
+.ahora p { margin: 0; color: var(--muted); font-size: 15px; }
+.ahora .acc { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 20px; font-size: 14.5px; }
+
+.nota { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.nota p { margin: 0; font-size: 15px; }
+.nota small { display: block; margin-top: 4px; color: var(--faint); font-size: 12.5px; }
+
 .check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 .check li { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; }
 .o { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-size: 11px; }
 .check li.hecho .o { background: var(--ok); border-color: var(--ok); color: var(--bg); }
-.check li.hecho span:nth-child(2) { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
+.check li.hecho span:nth-child(2) { color: var(--faint); text-decoration: line-through; }
 .check small { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
 
-/* Enlaces del proyecto */
-.links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.links li + li { border-top: 1px solid var(--line); }
-.links a { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 0; text-decoration: none; }
-.links li:first-child a { padding-top: 0; }
-.links .ic { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; color: var(--muted); }
-.links b { display: block; font-weight: 500; font-size: 14.5px; }
-.links small { color: var(--faint); font-size: 12.5px; }
-.links .flecha { color: var(--muted); }
-.links li.off a { pointer-events: none; }
-.links li.off b { color: var(--faint); }
+.fechas { list-style: none; margin: 0; padding: 0; }
+.fechas li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 10px 0; }
+.fechas li + li { border-top: 1px solid var(--line); }
+.fechas li:first-child { padding-top: 0; }
+.dia { text-align: center; border: 1px solid var(--line2); border-radius: 10px; padding: 5px 0; line-height: 1.1; }
+.dia b { display: block; font-size: 17px; font-weight: 500; }
+.dia small { font: var(--label); letter-spacing: .06em; color: var(--faint); }
+.fechas span small { display: block; color: var(--faint); font-size: 12.5px; }
 
-/* Revisiones */
+.pagos-mini { list-style: none; margin: 0; padding: 0; }
+.pagos-mini li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; font-size: 14.5px; }
+.pagos-mini li + li { border-top: 1px solid var(--line); }
+.pagos-mini li:first-child { padding-top: 0; }
+.pagos-mini small { display: block; color: var(--faint); font-size: 12.5px; }
+.pagos-mini .d { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+
+/* Review */
 .rondas { list-style: none; margin: 0; padding: 0; }
-.rondas li { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; }
+.rondas li { display: grid; grid-template-columns: 46px 1fr auto; gap: 14px; align-items: center; padding: 16px 0; }
 .rondas li + li { border-top: 1px solid var(--line); }
 .rondas li:first-child { padding-top: 0; }
-.rondas .r { font: 500 13px/1 'Geist Mono', monospace; width: 44px; height: 32px; border: 1px solid var(--line2); border-radius: 8px; display: grid; place-items: center; }
+.rondas .r { font: 500 13px/1 'Geist Mono', monospace; height: 34px; border: 1px solid var(--line2); border-radius: 8px; display: grid; place-items: center; }
 .rondas b { display: block; font-weight: 500; font-size: 15px; }
 .rondas small { color: var(--faint); font-size: 13px; }
-.tag { font: var(--label); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
-.tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
-.tag.aviso { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.como { counter-reset: c; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px; }
+.como li { counter-increment: c; display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.como li::before { content: counter(c); width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
 
-/* Recorrido */
-.rec { list-style: none; margin: 0; padding: 0; position: relative; }
-.rec li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; padding: 0 0 16px; font-size: 14.5px; position: relative; }
-.rec li::before { content: ''; position: absolute; left: 8px; top: 18px; bottom: 0; width: 1px; background: var(--line); }
-.rec li:last-child::before { display: none; }
-.rec .p { width: 17px; height: 17px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--line2); background: var(--bg); position: relative; }
-.rec li.hecho .p { background: var(--ok); border-color: var(--ok); }
-.rec li.actual .p { border-color: var(--ok); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 9px var(--ok); }
-.rec li.luego { color: var(--faint); }
-.rec small { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
-.rec em { display: block; font-style: normal; color: var(--faint); font-size: 12.5px; }
+/* Files */
+.archivos { list-style: none; margin: 0; padding: 0; }
+.archivos li a { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; padding: 13px 0; text-decoration: none; }
+.archivos li + li a { border-top: 1px solid var(--line); }
+.archivos li:first-child a { padding-top: 0; }
+.archivos .ic { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--muted); }
+.archivos b { display: block; font-weight: 500; font-size: 15px; }
+.archivos small { color: var(--faint); font-size: 12.5px; }
+.archivos li.off { opacity: .45; }
+.archivos li.off a { pointer-events: none; }
 
-/* Pagos */
-.pagos { list-style: none; margin: 0; padding: 0; }
-.pagos li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; }
-.pagos li:first-child { padding-top: 0; }
-.pagos li + li { border-top: 1px solid var(--line); }
-.pagos b { font-weight: 500; font-size: 14.5px; }
-.pagos small { color: var(--faint); font-size: 12.5px; }
-.pagos .cifra { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; }
-.pagos a { font-size: 13px; color: var(--muted); }
-.dato { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
-.peq { margin: 10px 0 0; font-size: 12.5px; color: var(--faint); }
+/* Invoices */
+.tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tabla th { text-align: left; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 500; padding: 0 0 12px; }
+.tabla td { padding: 14px 0; border-top: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.tabla td small { display: block; color: var(--faint); font-size: 12.5px; }
+.tabla .r { text-align: right; }
+.resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.resumen .card b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.resumen .card small { color: var(--faint); font-size: 12.5px; }
+.resumen .card .lbl { margin-bottom: 6px; }
+.dato { margin: 0; font-size: 14.5px; line-height: 1.65; white-space: pre-line; }
 
-.pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
-.pie a { color: var(--muted); }
-.dominio { display: flex; align-items: center; gap: 8px; margin-top: 18px !important; color: var(--ink) !important; font-size: 15px !important; }
-.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-
+/* Móvil: la barra lateral pasa a barra inferior */
+.abajo { display: none; }
+.movil-top { display: none; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+@media (max-width: 900px) {
+  .accesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .lado { display: none; }
+  .cont { padding: 22px 16px 104px; }
+  .rej { grid-template-columns: minmax(0, 1fr); }
+  .movil-top { display: flex; }
+  .abajo { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); background: rgba(15,15,14,.94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  .abajo button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: var(--faint); font-size: 11px; padding: 4px 0; cursor: pointer; }
+  .abajo button[aria-current="page"] { color: var(--ink); }
+  .abajo .badge { position: absolute; top: 0; left: calc(50% + 6px); width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .resumen { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .pz { padding: 28px 16px 56px; }
-  .top { margin-bottom: 32px; }
-  .prog .nom { display: none; }
-  .prog ol { gap: 4px; }
-  .prog .movil { display: block; }
-  .ahora { padding: 24px 20px; }
-  .form, .incl { grid-template-columns: 1fr; }
+  .foco { padding: 28px 16px 56px; }
+  .form, .incl, .pagar { grid-template-columns: 1fr; }
   .cifras { grid-template-columns: 1fr 1fr; }
   .cifras > div:first-child { grid-column: 1 / -1; }
-  .acc .btn { width: 100%; justify-content: center; }
-  .importe { font-size: 34px !important; }
+  .cab { flex-direction: column; align-items: flex-start; }
+  .cab h1 { font-size: 24px; }
+  .proceso li { font-size: 0; gap: 0; }
+  .proceso ol { gap: 4px; }
+  .proceso .movil { display: block; }
+  .cont .proceso { padding: 14px 16px; }
+  .acceso { min-height: 112px; padding: 14px; gap: 16px; }
+  .acceso .flecha { top: 14px; right: 14px; }
+  .ahora { padding: 22px 18px; }
+  .ahora .acc .btn, .siguiente .btn { width: 100%; }
+  .tabla thead { display: none; }
 }
 </style>
 </head>
 <body>
-<nav class="proto" aria-label="Pantallas del prototipo">
-  <b>Prototipo</b>
-</nav>
-<main class="pz" id="portal"></main>
+<nav class="proto" aria-label="Pantallas del prototipo"><b>Prototipo</b></nav>
+<div id="portal"></div>
 
 <script>
-const PASOS = ['Details', 'Quote', 'Kick-off', 'Material', 'Build', 'Review', 'Launch']
-const PANTALLAS = [
-  { k: 'details', nombre: '1 · Datos fiscales' },
-  { k: 'quote', nombre: '2 · Presupuesto' },
-  { k: 'pay', nombre: '3 · Pago 1' },
-  { k: 'material', nombre: '4 · Material' },
-  { k: 'build', nombre: '5 · Construcción' },
-  { k: 'review', nombre: '6 · Revisión' },
-  { k: 'launch', nombre: '7 · Lanzamiento' },
-  { k: 'done', nombre: '8 · Terminado' },
-]
-const PASO = { details: 0, quote: 1, pay: 2, material: 3, build: 4, review: 5, launch: 6, done: 7 }
+const I = {
+  inicio: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  review: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  drive: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  facturas: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  datos: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  flecha: '<path d="M7 17 17 7M9 7h8v8"/>',
+}
+const ic = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`
 
-const ahora = {
-  details: () => `
-    <span class="lbl">Step 1 · About 1 minute</span>
-    <h2>First, your billing details</h2>
-    <p>They go on your invoices. Then you'll see the quote and can accept it.</p>
+// El proceso entero, en una sola barra (se ve en el onboarding, el presupuesto y arriba del dashboard).
+const PROCESO = ['Details', 'Quote', 'Kick-off', 'Material', 'Build', 'Review', 'Launch']
+function proceso(n) {
+  return `<section class="proceso" aria-label="${n > 6 ? 'Completed' : `Step ${n + 1} of 7: ${PROCESO[n]}`}"><ol>${PROCESO.map((s, i) =>
+    `<li class="${i < n ? 'ya' : i === n ? 'si' : ''}">${s}</li>`).join('')}</ol>
+    <p class="movil">${n > 6 ? 'Completed' : `Step ${n + 1} of 7 · ${PROCESO[n]}`}</p></section>`
+}
+
+// Estado del proyecto en el dashboard: cambia la barra, la tarjeta de «ahora» y qué accesos están abiertos.
+const ESTADOS = {
+  material: { paso: 3, etiqueta: 'Material', revision: false, live: false, debe: false,
+    ahora: ['Send me what is missing', 'Upload it to your Drive folder. I start building with whatever is there.', 'Open your Drive folder'],
+    nota: ['Thanks for the payment, Duncan! Got the logo already. Still need the film list with the Vimeo links.', 'Dec 4'] },
+  review: { paso: 5, etiqueta: 'Review · Round 2', revision: true, live: false, debe: false,
+    ahora: ['Your turn to review', 'Round 2 is ready. Open the site and leave your notes right on it.', 'Open review mode'],
+    nota: ['Round 1 notes are in: 9 changes applied. Have a look at the new menu and the films page.', 'Dec 18'] },
+  live: { paso: 6, etiqueta: 'Live', revision: true, live: true, debe: true,
+    ahora: ['Your site is live', 'duncanheger.com is connected. Only the final payment is left.', 'Pay the final invoice'],
+    nota: ['We are live! The domain is connected and SSL is on. Thanks for a great project.', 'Jan 8'] },
+}
+
+const PANTALLAS = [
+  { k: 'onboarding', nombre: '1 · Onboarding' },
+  { k: 'quote', nombre: '2 · Presupuesto' },
+  { k: 'accepted', nombre: '2 · Aceptado + factura' },
+  { sep: true },
+  { k: 'app-material', nombre: '3 · Dashboard · Material' },
+  { k: 'app-review', nombre: '3 · Dashboard · Revisión' },
+  { k: 'app-live', nombre: '3 · Dashboard · Publicada' },
+]
+
+let pestana = 'inicio'
+const pieFoco = `<footer class="pie-foco"><span>Questions? Write to <a href="#" onclick="return false">joel@joelschneider.io</a></span><span>Made by Joel Schneider</span></footer>`
+const topFoco = `<header class="top"><span class="logo">joel schneider<i>_</i></span><small>Website for Duncan Heger</small></header>`
+
+function onboarding() {
+  return `<main class="foco">${topFoco}${proceso(0)}
+    <h1>Hi Duncan, let's get you set up</h1>
+    <p class="intro">First, your billing details. They go on your invoices. Next you'll see the quote and can accept it.</p>
     <form class="form" onsubmit="ir('quote');return false">
       <div class="ancho"><div class="tipo" role="group" aria-label="Billing as">
         <button type="button" aria-pressed="true">Company</button><button type="button" aria-pressed="false">Individual</button></div></div>
@@ -204,162 +312,179 @@ const ahora = {
       <div class="campo"><label for="f3">Country</label><select id="f3"><option>United States</option><option>Spain</option><option>United Kingdom</option></select></div>
       <div class="campo ancho"><label for="f4">Address</label><input id="f4" value="1809 7th St. APT 7, Santa Monica, CA 90401"></div>
       <div class="campo ancho"><label for="f5">Email for invoices</label><input id="f5" value="duncan@stadiumcreativegroup.com"></div>
-      <div class="acc ancho" style="margin-top:6px"><button class="btn">Continue to the quote →</button></div>
-    </form>`,
-  quote: () => `
-    <span class="lbl">Step 2 · Valid until Dec 23, 2026</span>
-    <h2>Your quote</h2>
-    <p>Take a look and accept it to get started.</p>
+      <div class="ancho" style="margin-top:8px"><button class="btn">Continue to the quote →</button></div>
+    </form>${pieFoco}</main>`
+}
+
+function quote() {
+  return `<main class="foco">${topFoco}${proceso(1)}
+    <span class="lbl">Quote · valid until Dec 23, 2026</span>
+    <h1>Website for Duncan Heger</h1>
+    <p class="intro">A custom portfolio site for your films, designed and built from scratch.</p>
     <dl class="cifras">
       <div><dt>Price</dt><dd class="grande">$3,500</dd><dd><small>No VAT</small></dd></div>
       <div><dt>Payment</dt><dd>$1,750 to start<br>$1,750 at launch</dd></div>
       <div><dt>Timing</dt><dd>4 weeks from kick-off</dd></div>
     </dl>
-    <ul class="incl"><li>Custom design, 5 pages</li><li>Responsive build with motion</li><li>CMS for your films</li><li>Launch on your domain</li></ul>
-    <p style="margin-top:14px"><a href="#" onclick="return false">See the full quote</a></p>
-    <label class="casilla"><input type="checkbox" checked> <span>I, Duncan Heger, accept the quote and the <a href="#" onclick="return false">terms of service</a>.</span></label>
-    <div class="acc"><button class="btn" onclick="ir('pay')">Accept the quote</button></div>`,
-  pay: () => `
-    <span class="lbl">Step 3 · Kick-off</span>
-    <h2>Pay the first invoice to start</h2>
-    <p>The project starts as soon as the payment comes in.</p>
-    <p class="importe">$1,750</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">View invoice ↗</a><a href="#pagos">How to pay ↓</a></div>`,
-  material: () => `
-    <span class="lbl">Step 4 · Material</span>
-    <h2>Send me what is missing</h2>
-    <p>Upload it to your folder. I start with whatever is there.</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">Open your folder ↗</a><span style="color:var(--muted);font-size:14px">2 of 5 done</span></div>`,
-  build: () => `
-    <span class="lbl">Step 5 · Build</span>
-    <h2>Building your site</h2>
-    <p>Follow it as it grows. Nothing to do on your side yet.</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">See the work in progress ↗</a></div>`,
-  review: () => `
-    <span class="lbl">Step 6 · Review · Round 2 of 2</span>
-    <h2>Your turn to review</h2>
-    <p>Open the site and leave your notes right on it. Round 1 is applied.</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">Open review mode ↗</a><a href="#rondas">What changed ↓</a></div>`,
-  launch: () => `
-    <span class="lbl">Step 7 · Launch</span>
-    <h2>Your site is live</h2>
-    <p>Only the final payment is left.</p>
-    <p class="dominio"><span class="punto"></span>duncanheger.com · connected</p>
-    <p class="importe">$1,750</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">View invoice ↗</a><a href="#" onclick="return false">Visit your site ↗</a></div>`,
-  done: () => `
-    <span class="lbl">Completed</span>
-    <h2>All done. Thank you.</h2>
-    <p>Your site is live and fully paid. This page stays here with your invoices and links.</p>
-    <p class="dominio"><span class="punto"></span>duncanheger.com · connected</p>
-    <div class="acc"><a class="btn" href="#" onclick="return false">Visit your site ↗</a></div>`,
+    <ul class="incl"><li>Custom design, 5 pages</li><li>Responsive build with motion</li><li>CMS for your films</li><li>Launch on your domain</li><li>2 rounds of review</li><li>30 days of support</li></ul>
+    <details class="mas"><summary>What's not included, and what I need from you</summary><p>Copywriting, stock photos and hosting fees. From you: logo, film list with Vimeo links, a short bio and access to your domain.</p></details>
+    <div class="aceptar">
+      <label class="casilla"><input type="checkbox" checked> <span>I, Duncan Heger, accept this quote and the <a href="#" onclick="return false">terms of service</a>.</span></label>
+      <button class="btn" onclick="ir('accepted')">Accept the quote</button>
+    </div>${pieFoco}</main>`
 }
 
-const NOTAS = {
-  details: null, quote: null,
-  pay: ['Thanks for accepting, Duncan. The invoice is ready below.', 'Today'],
-  material: ['Got the logo, thanks! Still need the film list with the Vimeo links.', 'Dec 4'],
-  build: ['Home and Work are taking shape. The films page is next.', 'Dec 11'],
-  review: ['Round 1 notes are in: 9 changes applied. Have a look at the new menu.', 'Dec 18'],
-  launch: ['We are live! The domain is connected and SSL is on.', 'Jan 8'],
-  done: ['Thanks for everything, Duncan. Enjoy the new site.', 'Jan 12'],
+function accepted() {
+  return `<main class="foco">${topFoco}${proceso(2)}
+    <div class="ok-grande">${ic('check')}</div>
+    <h1>You're in. Let's make it happen.</h1>
+    <p class="intro">Your first invoice is ready. The project starts as soon as the payment comes in. A copy is on its way to your email.</p>
+    <section class="factura">
+      <div class="fila"><div><span class="lbl" style="margin:0">First payment · 50%</span><div class="num">Invoice F-2026-81 · due Dec 30, 2026</div></div><span class="tag aviso">Due</span></div>
+      <div class="importe">$1,750</div>
+      <dl class="pagar">
+        <div><dt>Bank</dt><dd>Wise · USD account</dd></div>
+        <div><dt>Account holder</dt><dd>Joel Schneider Mena</dd></div>
+        <div><dt>Routing (ACH / wire)</dt><dd>084009519 <button class="copiar">Copy</button></dd></div>
+        <div><dt>Account number</dt><dd>•••• 3701 <button class="copiar">Copy</button></dd></div>
+        <div style="grid-column:1/-1"><dt>Reference</dt><dd>F-2026-81 <button class="copiar">Copy</button></dd></div>
+      </dl>
+      <div class="acc"><a class="btn btn--sec btn--peq" href="#" onclick="return false">View invoice ↗</a><a class="btn btn--sec btn--peq" href="#" onclick="return false">Download PDF</a></div>
+    </section>
+    <div class="siguiente"><button class="btn" onclick="ir('app-material')">Go to your project →</button><span class="faint" style="font-size:14px">Bookmark this page: it's your project from now on.</span></div>
+    ${pieFoco}</main>`
 }
 
-function pendientes(p) {
-  const items = [
-    ['Logo in SVG', p >= 3, 'Dec 3'], ['Brand colours', p >= 3, 'Dec 3'],
-    ['Film list with Vimeo links', p >= 4, 'Dec 6'], ['Bio for the About page', p >= 4, 'Dec 6'], ['Domain access', p >= 6, 'Jan 7'],
+// ── El dashboard ──
+const NAV = [['inicio', 'Overview', 'inicio'], ['review', 'Review', 'review'], ['files', 'Files', 'drive'], ['facturas', 'Invoices', 'facturas'], ['datos', 'Details', 'datos']]
+
+function accesos(e) {
+  const a = [
+    { k: 'drive', t: 'Drive folder', s: 'Upload your files', on: true },
+    { k: 'review', t: 'Review mode', s: e.revision ? (e.live ? 'All rounds done' : 'Round 2 · your turn') : 'Opens around Dec 15', on: e.revision, aviso: e.revision && !e.live },
+    { k: 'web', t: 'Live site', s: e.live ? 'duncanheger.com' : 'Available at launch', on: e.live },
+    { k: 'facturas', t: 'Invoices', s: e.debe ? '1 due · $1,750' : '1 of 2 paid', on: true, aviso: e.debe, ver: 'facturas' },
   ]
-  const hechos = items.filter(i => i[1]).length
-  return `<section class="card"><h3>Your to-do <small>${hechos} of ${items.length} done</small></h3>
-    <ul class="check">${items.map(([t, h, f]) => `<li class="${h ? 'hecho' : ''}"><span class="o">${h ? '✓' : ''}</span><span>${t}</span><small>${h ? f : ''}</small></li>`).join('')}</ul></section>`
+  return `<div class="accesos">${a.map(x => `<a class="acceso ${x.on ? '' : 'off'} ${x.aviso ? 'aviso' : ''}" href="#" onclick="${x.ver ? `ver('${x.ver}');` : ''}return false">
+    <span class="ic">${ic(x.k)}</span>${x.on && !x.ver ? `<span class="flecha">${ic('flecha')}</span>` : ''}
+    <span><b>${x.t}</b><small>${x.s}</small></span></a>`).join('')}</div>`
 }
 
-function rondas(p) {
-  const r = [
-    ['R1', 'First version', 'Opened Dec 15 · 9 notes, all applied', p >= 5 ? '<span class="tag ok">Applied</span>' : ''],
-    ['R2', 'Second version', p === 5 ? 'Opened Dec 18 · waiting for your notes' : 'Opened Dec 18 · 3 notes, all applied', p === 5 ? '<span class="tag aviso">Your turn</span>' : '<span class="tag ok">Applied</span>'],
-  ]
-  return `<section class="card" id="rondas"><h3>Revisions <small>2 rounds included</small></h3>
-    <ul class="rondas">${r.map(([n, t, s, tag]) => `<li><span class="r">${n}</span><span><b>${t}</b><small>${s}</small></span>${tag}</li>`).join('')}</ul></section>`
+function vistaInicio(e) {
+  const [t, txt, b] = e.ahora
+  const todo = [['Logo in SVG', true, 'Dec 3'], ['Brand colours', true, 'Dec 3'], ['Film list with Vimeo links', e.paso > 3, 'Dec 6'], ['Bio for the About page', e.paso > 3, 'Dec 6'], ['Domain access', e.live, 'Jan 7']]
+  const fechas = e.live ? [['JAN', '12', 'Final payment due', 'Invoice F-2027-3']] :
+    e.revision ? [['DEC', '23', 'Your notes on round 2', 'So I can finish on time'], ['JAN', '8', 'Launch', 'Estimated']] :
+    [['DEC', '6', 'Material deadline', 'To keep the 4-week timing'], ['DEC', '15', 'First version', 'Round 1 of review'], ['JAN', '8', 'Launch', 'Estimated']]
+  return `${accesos(e)}
+  <div class="rej">
+    <div class="col">
+      <section class="ahora"><span class="lbl">Now</span><h2>${t}</h2><p>${txt}</p>
+        <div class="acc"><a class="btn" href="#" onclick="return false">${b} →</a></div></section>
+      <section class="card"><h3>Latest from Joel</h3><div class="nota"><span class="avatar">JS</span><p>${e.nota[0]}<small>${e.nota[1]}</small></p></div></section>
+      <section class="card"><h3>Your to-do <small>${todo.filter(x => x[1]).length} of ${todo.length} done</small></h3>
+        <ul class="check">${todo.map(([x, h, f]) => `<li class="${h ? 'hecho' : ''}"><span class="o">${h ? '✓' : ''}</span><span>${x}</span><small>${h ? f : ''}</small></li>`).join('')}</ul></section>
+    </div>
+    <div class="col">
+      <section class="card"><h3>Coming up</h3><ul class="fechas">${fechas.map(([m, d, x, s]) => `<li><span class="dia"><small>${m}</small><b>${d}</b></span><span>${x}<small>${s}</small></span></li>`).join('')}</ul></section>
+      <section class="card"><h3>Payments <a href="#" onclick="ver('facturas');return false">All invoices</a></h3><ul class="pagos-mini">
+        <li><span>First payment<small>F-2026-81 · paid Dec 2</small></span><span class="d">$1,750 <span class="tag ok">Paid</span></span></li>
+        <li><span>Final payment<small>${e.live ? 'F-2027-3 · due Jan 12' : 'Invoiced at launch'}</small></span><span class="d">$1,750 <span class="tag ${e.live ? 'aviso' : ''}">${e.live ? 'Due' : 'Not yet'}</span></span></li></ul></section>
+    </div>
+  </div>`
 }
 
-function recorrido(p) {
-  const pasos = [
-    ['Quote accepted', 'Nov 30'], ['First payment received', 'Dec 2'], ['Material in', 'Dec 6'],
-    ['First version ready', 'Dec 15', 'Round 1 of review'], ['Final version approved', 'Jan 5'], ['Launch', 'Jan 8'], ['Final payment', 'Jan 12'],
-  ]
-  // Qué hito del recorrido está «ahora» en cada paso del portal
-  const actual = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 6, 7: 7 }[p]
-  return `<section class="card"><h3>Timeline <small>4 weeks from kick-off</small></h3>
-    <ul class="rec">${pasos.map(([t, f, e], i) => {
-      const cls = i < actual ? 'hecho' : i === actual ? 'actual' : 'luego'
-      return `<li class="${cls}"><span class="p"></span><span>${t}${e && cls !== 'luego' ? `<em>${e}</em>` : ''}</span><small>${cls === 'luego' ? 'est. ' + f : f}</small></li>`
-    }).join('')}</ul></section>`
+const como = () => `<ol class="como"><li>Open review mode.</li><li>Click on anything to leave a note.</li><li>Press "Send notes" when you're done.</li><li>I apply them and open the next round.</li></ol>`
+function vistaReview(e) {
+  if (!e.revision) return `<div class="rej"><div class="col"><section class="ahora"><span class="lbl">Review</span><h2>Nothing to review yet</h2><p>Round 1 opens around Dec 15. You'll get an email, and the button will light up here.</p></section></div>
+    <div class="col"><section class="card"><h3>How review works</h3>${como()}</section></div></div>`
+  const r2 = e.live ? ['Applied', 'ok', 'Opened Dec 18 · 3 notes, all applied'] : ['Your turn', 'aviso', 'Opened Dec 18 · waiting for your notes']
+  return `<div class="rej"><div class="col">
+    ${e.live ? '' : `<section class="ahora"><span class="lbl">Round 2 of 2</span><h2>Leave your notes on the site</h2><p>Click anywhere on the page to comment. When you're done, press "Send notes".</p><div class="acc"><a class="btn" href="#" onclick="return false">Open review mode ↗</a></div></section>`}
+    <section class="card"><h3>Rounds <small>2 included</small></h3><ul class="rondas">
+      <li><span class="r">R1</span><span><b>First version</b><small>Opened Dec 15 · 9 notes, all applied</small></span><span class="tag ok">Applied</span></li>
+      <li><span class="r">R2</span><span><b>Second version</b><small>${r2[2]}</small></span><span class="tag ${r2[1]}">${r2[0]}</span></li>
+    </ul></section></div>
+    <div class="col"><section class="card"><h3>How review works</h3>${como()}</section></div></div>`
 }
 
-function enlaces(p) {
+function vistaFiles(e) {
   const l = [
-    ['▢', 'Project folder', 'Google Drive · upload your files here', p >= 2],
-    ['◐', 'Work in progress', 'Review mode · leave notes on the site', p >= 4],
-    ['◎', 'Your live site', 'duncanheger.com', p >= 6],
-    ['§', 'Quote and terms', 'Accepted Nov 30 · terms v2', p >= 2],
+    ['drive', 'Drive folder', 'Upload logos, photos and copy here', true],
+    ['review', 'Review mode', e.revision ? 'Leave notes on the site' : 'Opens with round 1', e.revision],
+    ['web', 'Live site', e.live ? 'duncanheger.com' : 'Available at launch', e.live],
+    ['doc', 'Quote and terms', 'Accepted Nov 30 · terms v2', true],
+    ['doc', 'Brand guide', 'PDF · shared by you on Dec 3', true],
   ]
-  return `<section class="card"><h3>Project links</h3>
-    <ul class="links">${l.map(([ic, t, s, on]) => `<li class="${on ? '' : 'off'}"><a href="#" onclick="return false"><span class="ic">${ic}</span><span><b>${t}</b><small>${on ? s : 'Available later'}</small></span><span class="flecha">${on ? '↗' : ''}</span></a></li>`).join('')}</ul></section>`
+  return `<section class="card"><h3>Files & links</h3><ul class="archivos">${l.map(([k, t, s, on]) => `<li class="${on ? '' : 'off'}"><a href="#" onclick="return false"><span class="ic">${ic(k)}</span><span><b>${t}</b><small>${s}</small></span><span class="faint">${on ? '↗' : ''}</span></a></li>`).join('')}</ul></section>`
 }
 
-function pagos(p) {
-  const f1 = p >= 2, c1 = p >= 3, f2 = p >= 6, c2 = p >= 7
-  const fila = (n, t, hay, cob, num, fecha) => `<li><span><b>${t}</b><br><small>${hay ? `${num} · ${cob ? 'paid ' + fecha : 'due ' + fecha}` : n === 1 ? 'Invoiced when you accept' : 'Invoiced at launch'}</small></span>
-    <span class="cifra">$1,750<br>${hay ? `<span class="tag ${cob ? 'ok' : 'aviso'}">${cob ? 'Paid' : 'Due'}</span>` : '<span class="tag">Not yet</span>'}</span>
-    ${hay ? '<a href="#" onclick="return false">Download PDF</a>' : ''}</li>`
-  return `<section class="card" id="pagos"><h3>Payments</h3><ul class="pagos">
-    ${fila(1, 'First payment · 50%', f1, c1, 'F-2026-81', c1 ? 'Dec 2' : 'Dec 30')}
-    ${fila(2, 'Final payment · 50%', f2, c2, 'F-2027-3', c2 ? 'Jan 12' : 'Feb 7')}
-    </ul>${f1 && !c2 ? `<p class="peq" style="margin-top:14px"><b style="color:var(--muted);font-weight:500">How to pay</b><br>Wise USD account · ACH or wire<br>Routing 084009519 · Account ending 3701</p>` : ''}</section>`
+function vistaFacturas(e) {
+  return `<div class="resumen">
+    <div class="card"><span class="lbl">Total</span><b>$3,500</b><small>No VAT</small></div>
+    <div class="card"><span class="lbl">Paid</span><b>$1,750</b><small>1 of 2 payments</small></div>
+    <div class="card"><span class="lbl">Due</span><b>${e.debe ? '$1,750' : '$0'}</b><small>${e.debe ? 'by Jan 12' : 'Final payment at launch'}</small></div></div>
+  <div class="rej"><div class="col"><section class="card"><h3>Invoices</h3><table class="tabla"><thead><tr><th>Invoice</th><th>Status</th><th class="r">Amount</th><th></th></tr></thead><tbody>
+    <tr><td>F-2026-81<small>First payment · Dec 1</small></td><td><span class="tag ok">Paid</span></td><td class="r">$1,750</td><td class="r"><a href="#" onclick="return false" class="muted">PDF</a></td></tr>
+    ${e.debe ? `<tr><td>F-2027-3<small>Final payment · Jan 8</small></td><td><span class="tag aviso">Due</span></td><td class="r">$1,750</td><td class="r"><a href="#" onclick="return false" class="muted">PDF</a></td></tr>` : `<tr><td class="faint">Final payment<small>Invoiced at launch</small></td><td><span class="tag">Not yet</span></td><td class="r faint">$1,750</td><td></td></tr>`}
+  </tbody></table></section></div>
+  <div class="col"><section class="card"><h3>How to pay</h3><p class="dato">Wise · USD account
+Joel Schneider Mena
+Routing 084009519
+Account ending 3701</p><p class="faint" style="font-size:12.5px;margin:12px 0 0">Use the invoice number as the reference.</p></section></div></div>`
 }
 
-function datos(p) {
-  return `<section class="card"><h3>Billing details ${p >= 1 ? '<small><a href="#" onclick="return false">Edit</a></small>' : ''}</h3>
-    ${p >= 1 ? `<p class="dato">Stadium Creative Group LLC\n1809 7th St. APT 7\nSanta Monica, CA 90401\nUnited States</p>` : `<p class="dato" style="color:var(--faint)">Fill them in above to continue.</p>`}</section>`
+function vistaDatos() {
+  return `<div class="rej"><div class="col">
+    <section class="card"><h3>Billing details <a href="#" onclick="return false">Edit</a></h3><p class="dato">Stadium Creative Group LLC
+1809 7th St. APT 7
+Santa Monica, CA 90401
+United States
+duncan@stadiumcreativegroup.com</p></section>
+    <section class="card"><h3>Your quote</h3><p class="dato">Website for Duncan Heger · $3,500
+Accepted by Duncan Heger on Nov 30, 2026</p><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a class="btn btn--sec btn--peq" href="#" onclick="return false">See the quote</a><a class="btn btn--sec btn--peq" href="#" onclick="return false">Terms of service</a></div></section>
+  </div><div class="col"><section class="card"><h3>Contact</h3><div class="nota"><span class="avatar">JS</span><p>Joel Schneider<small>joel@joelschneider.io · replies within a day</small></p></div></section></div></div>`
 }
 
-function nota(k) {
-  const n = NOTAS[k]
-  if (!n) return ''
-  return `<section class="card"><h3>Latest from Joel</h3><div class="nota"><span class="avatar">JS</span><p>${n[0]}<small>${n[1]}</small></p></div></section>`
+function app(k) {
+  const e = ESTADOS[k]
+  const titulos = { inicio: ['Website for Duncan Heger', 'Custom website · started Nov 30, 2026'], review: ['Review', 'Leave notes and follow each round'], files: ['Files', 'Everything for the project in one place'], facturas: ['Invoices', 'What is paid, what is due and how to pay'], datos: ['Details', 'Billing, quote and contact'] }
+  const vista = { inicio: vistaInicio, review: vistaReview, files: vistaFiles, facturas: vistaFacturas, datos: vistaDatos }[pestana](e)
+  const badge = (key) => (key === 'review' && e.revision && !e.live) || (key === 'facturas' && e.debe)
+  return `<div class="app">
+    <aside class="lado">
+      <span class="logo">joel schneider<i>_</i></span>
+      <div class="proyecto"><b>Website for Duncan Heger</b><small>Custom website · since Nov 30</small></div>
+      <nav class="nav">${NAV.map(([key, t, i]) => `<button ${pestana === key ? 'aria-current="page"' : ''} onclick="ver('${key}')">${ic(i)}${t}${badge(key) ? '<span class="badge">1</span>' : ''}</button>`).join('')}</nav>
+      <div class="contacto"><span class="avatar">JS</span><span>Joel Schneider<small>joel@joelschneider.io</small></span></div>
+    </aside>
+    <main class="cont">
+      <div class="movil-top"><span class="logo">joel schneider<i>_</i></span><span class="avatar">JS</span></div>
+      <header class="cab"><div><h1>${titulos[pestana][0]}</h1><p>${titulos[pestana][1]}</p></div><span class="estado">${e.etiqueta}</span></header>
+      ${proceso(e.paso)}
+      ${vista}
+    </main>
+    <nav class="abajo">${NAV.map(([key, t, i]) => `<button ${pestana === key ? 'aria-current="page"' : ''} onclick="ver('${key}')">${ic(i)}${t}${badge(key) ? '<span class="badge"></span>' : ''}</button>`).join('')}</nav>
+  </div>`
 }
 
+let actual = 'onboarding'
 function pintar(k) {
-  const p = PASO[k]
-  const prog = PASOS.map((s, i) => `<li class="${i < p ? 'hecho' : i === p ? 'actual' : ''}"><span class="seg"></span><span class="nom">${s}</span></li>`).join('')
-  const principal = [
-    `<section class="ahora" aria-live="polite">${ahora[k]()}</section>`,
-    nota(k),
-    p >= 3 && p < 7 ? pendientes(p) : '',
-    p >= 5 ? rondas(p) : '',
-    p >= 2 ? recorrido(p) : '',
-  ].join('')
-  const lateral = [p >= 2 ? enlaces(p) : '', pagos(p), datos(p)].join('')
-  document.getElementById('portal').innerHTML = `
-    <header class="top"><span class="logo">joel schneider<i>_</i></span><span class="quien">Duncan Heger</span></header>
-    <h1>Website for Duncan Heger</h1>
-    <p class="sub">Custom website · started ${p >= 2 ? 'Nov 30, 2026' : 'when you accept'}</p>
-    <section class="prog" aria-label="Step ${Math.min(p + 1, 7)} of 7"><ol>${prog}</ol>
-      <p class="movil">${p > 6 ? 'Completed' : `Step ${p + 1} of 7 · ${PASOS[p]}`}</p></section>
-    <div class="grid"><div class="col">${principal}</div><aside class="col">${lateral}</aside></div>
-    <footer class="pie"><span>Questions? Reply to my email or write to <a href="#" onclick="return false">joel@joelschneider.io</a></span><span>Made by Joel Schneider</span></footer>`
+  actual = k
+  document.getElementById('portal').innerHTML = k === 'onboarding' ? onboarding() : k === 'quote' ? quote() : k === 'accepted' ? accepted() : app(k.replace('app-', ''))
   document.querySelectorAll('.proto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k))
-  try { localStorage.setItem('proto-portal', k) } catch {}
 }
-function ir(k) { pintar(k); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+function ir(k) { pestana = 'inicio'; pintar(k); history.replaceState(null, '', '#' + k); window.scrollTo({ top: 0 }) }
+function ver(p) { pestana = p; pintar(actual); history.replaceState(null, '', `#${actual}/${p}`); window.scrollTo({ top: 0 }) }
 
 const nav = document.querySelector('.proto')
-PANTALLAS.forEach(s => { const b = document.createElement('button'); b.textContent = s.nombre; b.dataset.k = s.k; b.onclick = () => ir(s.k); nav.appendChild(b) })
-let inicio = location.hash.slice(1) || 'details'
-if (!location.hash) try { inicio = localStorage.getItem('proto-portal') || 'details' } catch {}
-pintar(PASO[inicio] !== undefined ? inicio : 'details')
+PANTALLAS.forEach(s => {
+  if (s.sep) { nav.appendChild(document.createElement('i')); return }
+  const b = document.createElement('button'); b.textContent = s.nombre; b.dataset.k = s.k; b.onclick = () => ir(s.k); nav.appendChild(b)
+})
+const [h, p] = location.hash.slice(1).split('/')
+if (p) pestana = p
+pintar(PANTALLAS.some(s => s.k === h) ? h : 'onboarding')
 </script>
 </body>
 </html>
