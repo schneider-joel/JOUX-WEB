@@ -357,8 +357,8 @@ function ir(k) { pintar(k); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
 const nav = document.querySelector('.proto')
 PANTALLAS.forEach(s => { const b = document.createElement('button'); b.textContent = s.nombre; b.dataset.k = s.k; b.onclick = () => ir(s.k); nav.appendChild(b) })
-let inicio = 'details'
-try { inicio = localStorage.getItem('proto-portal') || 'details' } catch {}
+let inicio = location.hash.slice(1) || 'details'
+if (!location.hash) try { inicio = localStorage.getItem('proto-portal') || 'details' } catch {}
 pintar(PASO[inicio] !== undefined ? inicio : 'details')
 </script>
 </body>
