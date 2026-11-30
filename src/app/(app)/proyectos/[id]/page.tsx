@@ -10,7 +10,7 @@ import { textoEvento } from '@/lib/eventos-texto'
 import { enlaceCambios } from '@/lib/cartela-cambios'
 import { PIEZAS, rutaPieza, type Pieza } from '@/lib/cartela-piezas'
 import { enlacePresupuesto, PORTAL_MARCAS } from '@/lib/presupuestos'
-import { limpiarPendientes } from '@/lib/portal'
+import { limpiarFechas, limpiarPendientes } from '@/lib/portal'
 import Ficha, { type DatosFicha, type ItemHilo } from './ficha'
 
 export const dynamic = 'force-dynamic'
@@ -101,6 +101,7 @@ export default async function ProyectoPage({ params }: { params: { id: string } 
     url_revision: p.url_revision ?? null, url_live: p.url_live ?? null, dominio: p.dominio ?? null,
     dominio_estado: p.dominio_estado === 'conectado' || p.dominio_estado === 'pendiente' ? p.dominio_estado : null,
     pendientes: limpiarPendientes(p.pendientes_cliente),
+    nota: p.nota_cliente ?? null, nota_at: p.nota_cliente_at ?? null, fechas: limpiarFechas(p.fechas_cliente),
   } : null
 
   const datos: DatosFicha = {

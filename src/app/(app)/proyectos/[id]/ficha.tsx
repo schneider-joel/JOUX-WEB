@@ -200,7 +200,7 @@ export default function Ficha({ d }: { d: DatosFicha }) {
           <div className="fx__facts">
             <span>{p.marcaNombre}</span>
             {p.plan && <><span aria-hidden="true">·</span><span>{p.plan}</span></>}
-            {d.dinero.tipo === 'cerrado' && d.dinero.precio > 0 && <><span aria-hidden="true">·</span><span className="num">{eur(d.dinero.precio)}</span></>}
+            {d.dinero.tipo === 'cerrado' && d.dinero.precio > 0 && <><span aria-hidden="true">·</span><span className="num">{d.moneda === 'EUR' ? eur(d.dinero.precio) : dinero(d.dinero.precio, d.moneda)}</span></>}
             <span aria-hidden="true">·</span><span>{p.contacto || p.cliente}</span>
             {p.prueba && <span className="fx__tag aviso">Prueba · sin validez fiscal</span>}
           </div>

@@ -39,6 +39,8 @@ export type Presupuesto = {
   moneda: Moneda; sin_iva: boolean; no_incluye: string | null; despues: string | null; necesito: string | null; nota_pago: string | null
   estado: 'enviado' | 'aceptado' | 'anulado'; aceptado_at: string | null; aceptado_nombre: string | null; aceptado_email: string | null
   aceptado_ip: string | null; aceptado_ua: string | null; condiciones_sha256: string | null; proyecto_id: number | null; created_at: string
+  // Portal (2026-11-30): la ficha de clientes_fiscales que el cliente rellenó en el primer paso.
+  cliente_fiscal: string | null
 }
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -173,7 +175,10 @@ async function ganarPorAceptacion(p: Presupuesto, nombre: string): Promise<Factu
   if (!marca) return null
   const nif = (lead.para_empezar as Lead['para_empezar'])?.fiscales?.datos?.nif?.trim()
   // Sin NIF (un particular de fuera de la UE no tiene): el cliente fiscal que Joel dio de alta con su nombre exacto.
-  const { data: existente } = nif
+  // Portal: la ficha que el cliente rellenó en el primer paso manda sobre todo lo demás.
+  const { data: existente } = p.cliente_fiscal
+    ? await sb.from('clientes_fiscales').select('cliente, identificador, direccion, pais').eq('cliente', p.cliente_fiscal).maybeSingle()
+    : nif
     ? await sb.from('clientes_fiscales').select('cliente, identificador, direccion, pais').ilike('identificador', nif).maybeSingle()
     : await sb.from('clientes_fiscales').select('cliente, identificador, direccion, pais').eq('cliente', (lead.empresa || lead.nombre || '').trim()).maybeSingle()
   const form = formInicial(lead, marca, (existente as ClienteFiscal | null) || undefined,

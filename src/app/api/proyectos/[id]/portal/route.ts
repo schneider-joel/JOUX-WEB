@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseServer as sb } from '@/lib/supabase-server'
-import { limpiarPendientes } from '@/lib/portal'
+import { limpiarFechas, limpiarPendientes } from '@/lib/portal'
 
 export const dynamic = 'force-dynamic'
 // supabase-js usa fetch: sin esto, Next guarda sus respuestas en el Data Cache.
@@ -23,7 +23,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (url_revision === undefined || url_live === undefined) return NextResponse.json({ error: 'Enlace no válido' }, { status: 400 })
   const dominio = typeof b.dominio === 'string' ? b.dominio.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase() || null : null
   const dominio_estado = b.dominio_estado === 'conectado' ? 'conectado' : dominio ? 'pendiente' : null
-  const fila = { url_revision, url_live, dominio, dominio_estado, pendientes_cliente: limpiarPendientes(b.pendientes) }
+  // La nota para el cliente («Lo último de Joel») lleva la fecha de cuando cambia; las fechas, su lista.
+  const nota = typeof b.nota === 'string' ? b.nota.trim().slice(0, 600) || null : undefined
+  const { data: antes } = await sb.from('proyectos').select('nota_cliente').eq('id', id).maybeSingle()
+  const fila: Record<string, unknown> = { url_revision, url_live, dominio, dominio_estado, pendientes_cliente: limpiarPendientes(b.pendientes) }
+  if (Array.isArray(b.fechas)) fila.fechas_cliente = limpiarFechas(b.fechas)
+  if (nota !== undefined && nota !== (antes?.nota_cliente ?? null)) { fila.nota_cliente = nota; fila.nota_cliente_at = nota ? new Date().toISOString() : null }
   const { error } = await sb.from('proyectos').update(fila).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ ok: true, ...fila })

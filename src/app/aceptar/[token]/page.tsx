@@ -8,7 +8,8 @@ import { dinero } from '@/lib/moneda'
 import TextoCondiciones from '../../condiciones/texto'
 import { Marco } from '../marca'
 import FormAceptar from './form'
-import Dashboard from './dashboard'
+import PortalV2 from './portal-v2'
+import { vistaPortal } from './vista'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -82,7 +83,7 @@ const lineas = (s: string | null) => (s || '').split('\n').map(l => l.replace(/^
 
 // Dos pantallas en el mismo enlace (decisión de Joel, 2026-11-25): el presupuesto con «Aceptar» y, en las marcas
 // con portal (PORTAL_MARCAS), el dashboard del proyecto tras aceptar (dashboard.tsx, datos de src/lib/portal.ts). El token (presupuestos.token) es la única llave.
-export default async function AceptarPage({ params, searchParams }: { params: { token: string }; searchParams: { estado?: string; modo?: string; marca?: string; etapa?: string; ver?: string } }) {
+export default async function AceptarPage({ params, searchParams }: { params: { token: string }; searchParams: { estado?: string; modo?: string; marca?: string; etapa?: string; ver?: string; paso?: string } }) {
   const d = params.token === 'demo' ? await demo(searchParams) : await portalDeToken(params.token)
   // En el subdominio de una marca solo se abren sus presupuestos; el enlace de Joux Hub de una marca con
   // subdominio (los primeros que se enviaron) lleva al suyo.
@@ -112,27 +113,18 @@ export default async function AceptarPage({ params, searchParams }: { params: { 
     </Marco>
   )
 
-  // Marcas con portal: el dashboard desde el primer día (siempre las mismas tarjetas, que se van completando). Antes
-  // de aceptar, el presupuesto y «Accept» se despliegan dentro de su tarjeta grande. Tras aceptar,
-  // ?ver=presupuesto enseña lo aceptado, con la vuelta al dashboard.
+  // Marcas con portal (v2, 2026-11-30): datos fiscales → presupuesto → dashboard tipo app, en el mismo enlace
+  // (vista.ts decide la pantalla, portal-v2.tsx la pinta). ?ver=presupuesto enseña el presupuesto completo y lo aceptado.
   const contacto = CONTACTO[p.marca] || CONTACTO.custom
   const aqui = params.token === 'demo' ? `?etapa=${etapa}` : '?'
-  const presupuesto = etapa === 'propuesta' ? <>
-    <PropuestaCorta d={d} t={t} fecha={fecha} />
-    {p.estado === 'enviado' && !d.caducado && <div className="pc__aceptar"><FormAceptar token={p.token} idioma={p.idioma} nombre={lead?.nombre || ''} version={d.cond.version} terminos={enlaceCondiciones(p.marca, d.cond.version, d.cond.idioma)} /></div>}
-  </> : null
-  if (searchParams.ver !== 'presupuesto' || etapa === 'propuesta') return (
-    <Marco marca={p.marca} nombre={d.marca} ancho>
-      <Dashboard d={d} contacto={contacto} enlacePresupuesto={`${aqui}${aqui.length > 1 ? '&' : ''}ver=presupuesto`} presupuesto={presupuesto} />
-    </Marco>
-  )
+  if (searchParams.ver !== 'presupuesto') return <PortalV2 v={vistaPortal(d, contacto, searchParams, { noIncluye: t.noIncluye, despues: t.despues, necesito: t.necesito, pago: t.pago })} />
   return (
     <Marco marca={p.marca} nombre={d.marca}>
       <a className="pz__volver" href={aqui === '?' ? '?' : aqui}>← {t.volver}</a>
       <span className="pz__label">{t.titulo}{quien ? ` · ${quien}` : ''}</span>
       <h1>{p.concepto}</h1>
       <Propuesta d={d} t={t} fecha={fecha} />
-      <section className="pz__sec"><p className="pz__hecho"><strong>{t.aceptadoTit}</strong>{t.aceptadoPortal(p.aceptado_nombre || '', fecha(p.aceptado_at!, true))}</p></section>
+      {p.estado === 'aceptado' && p.aceptado_at && <section className="pz__sec"><p className="pz__hecho"><strong>{t.aceptadoTit}</strong>{t.aceptadoPortal(p.aceptado_nombre || '', fecha(p.aceptado_at, true))}</p></section>}
       <Pie marca={p.marca} t={t} />
     </Marco>
   )
@@ -140,44 +132,6 @@ export default async function AceptarPage({ params, searchParams }: { params: { 
 
 type Textos = typeof T.es | typeof T.en
 type Fecha = (iso: string, hora?: boolean) => string
-
-// El presupuesto en corto, dentro del dashboard (decisión de Joel, 2026-11-25: que no parezca un contrato): precio,
-// cómo se paga y plazo; lo que incluye; y el resto (no incluye, después, qué necesito, la nota de pago entera) en
-// «Details», plegado. Las condiciones van enlazadas en la casilla de aceptar.
-function PropuestaCorta({ d, t, fecha }: { d: Portal; t: Textos; fecha: Fecha }) {
-  const { p } = d
-  const din = (n: number) => dinero(n, p.moneda, p.idioma)
-  const precio = Number(p.precio)
-  const mitad = p.modo === 'cerrado' && precio > 0 ? din(precio / 2) : null
-  const mas: [string, string[]][] = [
-    [t.noIncluye, lineas(p.no_incluye)], [t.despues, lineas(p.despues)], [t.necesito, lineas(p.necesito)],
-    [t.pago, lineas(p.nota_pago)], [t.valido, p.caduca && p.estado === 'enviado' ? [fecha(p.caduca)] : []],
-  ]
-  return (
-    <div className="pc">
-      <dl className="pc__cifras">
-        <div><dt>{t.precio}</dt><dd className="pc__grande">{p.modo === 'cerrado' ? din(precio) : `${din(Number(p.tarifa_dia))}${t.dia}`}</dd><dd className="pc__peq">{p.sin_iva ? t.sinIva : t.masIva}</dd></div>
-        {mitad && <div><dt>{t.pago}</dt><dd>{t.alEmpezar(mitad)}</dd><dd>{t.alLanzar(mitad)}</dd></div>}
-        {p.plazo && <div><dt>{t.plazo}</dt><dd>{p.plazo}</dd></div>}
-      </dl>
-      {lineas(p.incluye).length > 0 && <>
-        <span className="pz__label">{t.incluye}</span>
-        <ul className="pz__check pc__lista">{lineas(p.incluye).map((x, i) => <li key={i} className="is-hecho"><span className="pz__o" aria-hidden="true">✓</span><span>{x}</span></li>)}</ul>
-      </>}
-      {mas.some(([, l]) => l.length) && (
-        <details className="pc__mas">
-          <summary>{t.detalles}</summary>
-          {mas.filter(([, l]) => l.length).map(([titulo, l]) => (
-            <div key={titulo} className="pc__bloque">
-              <span className="pz__label">{titulo}</span>
-              {l.length === 1 ? <p className="pz__nota">{l[0]}</p> : <ul className="pz__lista">{l.map((x, i) => <li key={i}>{x}</li>)}</ul>}
-            </div>
-          ))}
-        </details>
-      )}
-    </div>
-  )
-}
 
 // El presupuesto completo: cifras, alcance, pago y condiciones (marcas sin portal, y lo aceptado con ?ver=presupuesto).
 function Propuesta({ d, t, fecha }: { d: Portal; t: Textos; fecha: Fecha }) {
@@ -229,7 +183,7 @@ function Pie({ marca, t }: { marca: string; t: Textos }) {
 // Todos los estados con datos inventados, sin tocar la base (solo en local; en producción, 404 como cualquier token
 // que no existe):
 //   /aceptar/demo?marca=arkevo|cartela|custom&estado=aceptado|anulado|caducado   (&modo=dia: treatment de The Pitch Lab)
-//   /aceptar/demo?etapa=propuesta|factura|pago|proyecto|lanzamiento            (portal de Custom, en inglés y USD)
+//   /aceptar/demo?etapa=datos|propuesta|factura|pago|proyecto|revision|lanzamiento   (portal de Custom, en inglés y USD; &ver=app tras aceptar)
 async function demo(q: { estado?: string; modo?: string; marca?: string; etapa?: string }): Promise<Portal | null> {
   if (process.env.NODE_ENV === 'production') return null
   if (q.etapa) return demoPortal(q.etapa)
@@ -245,12 +199,12 @@ async function demo(q: { estado?: string; modo?: string; marca?: string; etapa?:
     estado, aceptado_at: estado === 'aceptado' ? new Date().toISOString() : null, aceptado_nombre: estado === 'aceptado' ? 'Marta Ruiz' : null,
   }
   const cond = { id: 0, marca, version: 1, idioma: p.idioma, titulo: dia ? 'Terms of service' : 'Condiciones del servicio', texto, created_at: new Date().toISOString() }
-  return { p, marca: ej.nombre, cond, lead: { nombre: 'Marta Ruiz', empresa: ej.empresa, email: '' }, caducado: q.estado === 'caducado', etapa: 'propuesta', proyecto: null, facturas: [], pago: null, cliente: null }
+  return { p, marca: ej.nombre, cond, lead: { nombre: 'Marta Ruiz', empresa: ej.empresa, email: '' }, caducado: q.estado === 'caducado', etapa: 'propuesta', proyecto: null, facturas: [], pago: null, cliente: null, datos: null }
 }
 const vacio: Presupuesto = {
   id: 0, lead_id: 0, marca: 'custom', token: 'demo', idioma: 'es', modo: 'cerrado', concepto: '', plan: null, precio: null, tarifa_dia: null, dias: null,
   incluye: null, plazo: null, caduca: null, condiciones_id: 0, moneda: 'EUR', sin_iva: false, no_incluye: null, despues: null, necesito: null, nota_pago: null,
-  estado: 'enviado', aceptado_at: null, aceptado_nombre: null, aceptado_email: null, aceptado_ip: null, aceptado_ua: null, condiciones_sha256: null, proyecto_id: null, created_at: new Date().toISOString(),
+  estado: 'enviado', aceptado_at: null, aceptado_nombre: null, aceptado_email: null, aceptado_ip: null, aceptado_ua: null, condiciones_sha256: null, proyecto_id: null, created_at: new Date().toISOString(), cliente_fiscal: null,
 }
 const DEMO: Record<string, { nombre: string; empresa: string; concepto: string; plan: string | null; precio: number | null; incluye: string; plazo: string }> = {
   arkevo: { nombre: 'Arkevo', empresa: 'Estudio Norte', concepto: 'Web Estudio Norte · diseño Lino', plan: 'Lino', precio: 1900, incluye: 'Diseño Lino adaptado a vuestra marca\nHasta 12 obras con su ficha\nEspañol e inglés\nDos rondas de cambios', plazo: '3 semanas desde que llega el material' },
@@ -261,7 +215,8 @@ const DEMO: Record<string, { nombre: string; empresa: string; concepto: string; 
 
 // Portal de ejemplo: un director de EE. UU., en inglés y USD, con las condiciones en inglés del borrador.
 async function demoPortal(e: string): Promise<Portal> {
-  const etapa = (['propuesta', 'factura', 'pago', 'proyecto', 'lanzamiento'].includes(e) ? e : 'propuesta') as EtapaPortal
+  // «datos» y «revision» son variantes de demo: propuesta sin datos fiscales y proyecto en revisión.
+  const etapa = (e === 'datos' ? 'propuesta' : e === 'revision' ? 'proyecto' : ['propuesta', 'factura', 'pago', 'proyecto', 'lanzamiento'].includes(e) ? e : 'propuesta') as EtapaPortal
   const texto = await readFile(`${process.cwd()}/condiciones/custom-v2-en.md`, 'utf8').catch(() => readFile(`${process.cwd()}/condiciones/custom-v1.md`, 'utf8'))
   const aceptado = etapa !== 'propuesta'
   const p: Presupuesto = {
@@ -273,12 +228,16 @@ async function demoPortal(e: string): Promise<Portal> {
     nota_pago: '$1,750 to start and $1,750 at launch, or four weeks after the site is ready for review, whichever comes first.\nYou can also pay it all upfront.',
     plazo: '3–4 weeks from the list of spots', caduca: '2026-12-23',
     estado: aceptado ? 'aceptado' : 'enviado', aceptado_at: aceptado ? '2026-11-25T16:20:00Z' : null, aceptado_nombre: aceptado ? 'Alex Rivera' : null,
+    cliente_fiscal: e === 'datos' ? null : 'Alex Rivera',
   }
-  const fase = etapa === 'proyecto' ? 'comenzado' : etapa === 'lanzamiento' ? 'entregado' : 'confirmado'
+  const fase = e === 'revision' ? 'revision' : etapa === 'proyecto' ? 'material' : etapa === 'lanzamiento' ? 'entregado' : 'confirmado'
   const proyecto: ProyectoPortal | null = aceptado ? {
     fase, url_revision: 'https://revision-ejemplo.joelschneider.io', url_live: etapa === 'lanzamiento' ? 'https://alexrivera.com' : null,
     dominio: 'alexrivera.com', dominio_estado: etapa === 'lanzamiento' ? 'conectado' : 'pendiente',
     pendientes: [{ texto: 'The list of spots, with their Vimeo links', hecho: true }, { texto: 'Your thumbnails', hecho: etapa !== 'pago' }, { texto: 'About and Contact text', hecho: false }],
+    drive_url: 'https://drive.google.com/drive/folders/demo', nota: e === 'revision' ? 'Round 1 applied. Check the new menu.' : 'Got the spots list, thanks! Still need the About text.', nota_at: '2026-12-04T10:00:00Z',
+    fechas: [{ fecha: '2026-12-20', texto: 'First version' }, { fecha: '2027-01-08', texto: 'Launch' }],
+    rondas: e === 'revision' ? [{ ronda: 'R1', estado: 'cerrada', comentarios: 9, abierta_en: '2026-12-15T10:00:00Z', url: 'https://revision-ejemplo.joelschneider.io' }, { ronda: 'R2', estado: 'abierta', comentarios: 0, abierta_en: '2026-12-18T10:00:00Z', url: 'https://revision-ejemplo.joelschneider.io' }] : [],
   } : null
   const f = (pago: number, cobrada: boolean): FacturaPortal => ({ id: pago, numero: `F-2026-${90 + pago}`, pago, fecha: '2026-11-25', vence: '2026-12-25', total: 1750, moneda: 'USD', cobrada, url: '/invoice/demo', prueba: false })
   const facturas = etapa === 'pago' ? [f(1, false)] : etapa === 'proyecto' ? [f(1, true)] : etapa === 'lanzamiento' ? [f(1, true), f(2, false)] : []
@@ -287,5 +246,6 @@ async function demoPortal(e: string): Promise<Portal> {
     lead: { nombre: 'Alex Rivera', empresa: null, email: '' }, caducado: false, etapa, proyecto, facturas,
     pago: aceptado ? 'Bank transfer in USD (ACH or wire)\n[Wise account details]\n\nPayPal\n[PayPal email]' : null,
     cliente: aceptado ? { nombre: 'Alex Rivera', identificador: null, direccion: '123 Ocean Ave, Apt 4\nSanta Monica, CA 90401\nUnited States' } : null,
+    datos: aceptado ? null : { tipo: 'particular', nombre: 'Alex Rivera', direccion: e === 'datos' ? '' : '123 Ocean Ave, Apt 4\nSanta Monica, CA 90401\nUnited States', pais: 'EXT', nif: '' },
   }
 }

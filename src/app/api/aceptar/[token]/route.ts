@@ -6,6 +6,7 @@ import { textoConfirmacion } from '@/lib/presupuestos'
 import { enviarGmail } from '@/lib/gmail'
 import { remitenteLead } from '@/lib/remitentes'
 import { CORREOS_PRUEBA } from '@/lib/leads'
+import { guardarDatosPortal } from '@/lib/portal-datos'
 
 export const dynamic = 'force-dynamic'
 // supabase-js usa fetch: sin esto, Next guarda sus respuestas en el Data Cache.
@@ -22,6 +23,15 @@ export async function POST(req: Request, { params }: { params: { token: string }
   const r = await aceptarPresupuesto(params.token, { nombre: String(body.nombre ?? ''), acepto: body.acepto === true, ip, ua: req.headers.get('user-agent') })
   if ('error' in r) return NextResponse.json({ error: r.error }, { status: r.status })
   if (r.despues) waitUntil(r.despues())
+  return NextResponse.json({ ok: true })
+}
+
+// Portal del cliente, paso 1: sus datos fiscales antes del presupuesto (src/lib/portal-datos.ts). Mismo token.
+export async function PUT(req: Request, { params }: { params: { token: string } }) {
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'datos' }, { status: 400 })
+  const r = await guardarDatosPortal(params.token, body)
+  if ('error' in r) return NextResponse.json({ error: r.error }, { status: r.status })
   return NextResponse.json({ ok: true })
 }
 
