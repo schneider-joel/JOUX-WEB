@@ -63,12 +63,14 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .foco { max-width: 640px; margin: 0 auto; padding: 44px 22px 72px; }
 .foco .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
 .foco .top small { color: var(--muted); font-size: 13px; }
-.foco .proceso { margin-bottom: 44px; }
+.foco .proceso { margin-bottom: 48px; }
+.foco .proceso li { font-size: 0; gap: 0; }
+.foco .proceso .movil { display: block; }
 .foco h1 { margin: 0 0 10px; font-weight: 500; letter-spacing: -.025em; font-size: clamp(30px, 6vw, 44px); line-height: 1.04; text-wrap: balance; }
 .foco .intro { margin: 0 0 34px; color: var(--muted); font-size: 16px; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
 .form .ancho { grid-column: 1 / -1; }
-.campo label { display: block; margin-bottom: 6px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.campo label { display: block; margin-bottom: 6px; font-size: 13.5px; color: var(--muted); }
 .campo input, .campo select { width: 100%; min-height: 46px; padding: 10px 14px; background: transparent; border: 1px solid var(--line2); border-radius: 10px; font-size: 15.5px; }
 .campo input::placeholder { color: var(--faint); }
 .campo small { display: block; margin-top: 6px; color: var(--faint); font-size: 12.5px; }
@@ -276,14 +278,14 @@ function proceso(n) {
 // Estado del proyecto en el dashboard: cambia la barra, la tarjeta de «ahora» y qué accesos están abiertos.
 const ESTADOS = {
   material: { paso: 3, etiqueta: 'Material', revision: false, live: false, debe: false,
-    ahora: ['Send me what is missing', 'Upload it to your Drive folder. I start building with whatever is there.', 'Open your Drive folder'],
-    nota: ['Thanks for the payment, Duncan! Got the logo already. Still need the film list with the Vimeo links.', 'Dec 4'] },
+    ahora: ['Send me what is missing', 'Upload it to your Drive folder.', 'Open Drive'],
+    nota: ['Got the logo, thanks! Still need the film list.', 'Dec 4'] },
   review: { paso: 5, etiqueta: 'Review · Round 2', revision: true, live: false, debe: false,
-    ahora: ['Your turn to review', 'Round 2 is ready. Open the site and leave your notes right on it.', 'Open review mode'],
-    nota: ['Round 1 notes are in: 9 changes applied. Have a look at the new menu and the films page.', 'Dec 18'] },
+    ahora: ['Your turn to review', 'Round 2 is ready.', 'Open review mode'],
+    nota: ['Round 1 applied. Check the new menu.', 'Dec 18'] },
   live: { paso: 6, etiqueta: 'Live', revision: true, live: true, debe: true,
-    ahora: ['Your site is live', 'duncanheger.com is connected. Only the final payment is left.', 'Pay the final invoice'],
-    nota: ['We are live! The domain is connected and SSL is on. Thanks for a great project.', 'Jan 8'] },
+    ahora: ['Your site is live', 'Only the final payment is left.', 'Pay invoice'],
+    nota: ['We are live! Thanks for a great project.', 'Jan 8'] },
 }
 
 const PANTALLAS = [
@@ -297,61 +299,56 @@ const PANTALLAS = [
 ]
 
 let pestana = 'inicio'
-const pieFoco = `<footer class="pie-foco"><span>Questions? Write to <a href="#" onclick="return false">joel@joelschneider.io</a></span><span>Made by Joel Schneider</span></footer>`
-const topFoco = `<header class="top"><span class="logo">joel schneider<i>_</i></span><small>Website for Duncan Heger</small></header>`
+const pieFoco = `<footer class="pie-foco"><a href="#" onclick="return false">joel@joelschneider.io</a><span>Made by Joel Schneider</span></footer>`
+const topFoco = `<header class="top"><span class="logo">joel schneider<i>_</i></span></header>`
 
 function onboarding() {
   return `<main class="foco">${topFoco}${proceso(0)}
-    <h1>Hi Duncan, let's get you set up</h1>
-    <p class="intro">First, your billing details. They go on your invoices. Next you'll see the quote and can accept it.</p>
+    <h1>Your details</h1>
+    <p class="intro">For your invoices.</p>
     <form class="form" onsubmit="ir('quote');return false">
       <div class="ancho"><div class="tipo" role="group" aria-label="Billing as">
         <button type="button" aria-pressed="true">Company</button><button type="button" aria-pressed="false">Individual</button></div></div>
-      <div class="campo ancho"><label for="f1">Company name</label><input id="f1" value="Stadium Creative Group LLC"></div>
-      <div class="campo"><label for="f2">Tax ID <span style="text-transform:none">(optional)</span></label><input id="f2" placeholder="EIN, VAT number…"><small>Leave it empty if you don't have one.</small></div>
-      <div class="campo"><label for="f3">Country</label><select id="f3"><option>United States</option><option>Spain</option><option>United Kingdom</option></select></div>
+      <div class="campo ancho"><label for="f1">Name</label><input id="f1" value="Stadium Creative Group LLC"></div>
       <div class="campo ancho"><label for="f4">Address</label><input id="f4" value="1809 7th St. APT 7, Santa Monica, CA 90401"></div>
-      <div class="campo ancho"><label for="f5">Email for invoices</label><input id="f5" value="duncan@stadiumcreativegroup.com"></div>
-      <div class="ancho" style="margin-top:8px"><button class="btn">Continue to the quote →</button></div>
+      <div class="campo"><label for="f3">Country</label><select id="f3"><option>United States</option><option>Spain</option><option>United Kingdom</option></select></div>
+      <div class="campo"><label for="f2">Tax ID</label><input id="f2" placeholder="Optional"></div>
+      <div class="ancho" style="margin-top:12px"><button class="btn">Continue</button></div>
     </form>${pieFoco}</main>`
 }
 
 function quote() {
   return `<main class="foco">${topFoco}${proceso(1)}
-    <span class="lbl">Quote · valid until Dec 23, 2026</span>
-    <h1>Website for Duncan Heger</h1>
-    <p class="intro">A custom portfolio site for your films, designed and built from scratch.</p>
+    <h1>Your quote</h1>
+    <p class="intro">Valid until Dec 23.</p>
     <dl class="cifras">
-      <div><dt>Price</dt><dd class="grande">$3,500</dd><dd><small>No VAT</small></dd></div>
-      <div><dt>Payment</dt><dd>$1,750 to start<br>$1,750 at launch</dd></div>
-      <div><dt>Timing</dt><dd>4 weeks from kick-off</dd></div>
+      <div><dt>Price</dt><dd class="grande">$3,500</dd></div>
+      <div><dt>Payment</dt><dd>50% / 50%</dd></div>
+      <div><dt>Timing</dt><dd>4 weeks</dd></div>
     </dl>
-    <ul class="incl"><li>Custom design, 5 pages</li><li>Responsive build with motion</li><li>CMS for your films</li><li>Launch on your domain</li><li>2 rounds of review</li><li>30 days of support</li></ul>
-    <details class="mas"><summary>What's not included, and what I need from you</summary><p>Copywriting, stock photos and hosting fees. From you: logo, film list with Vimeo links, a short bio and access to your domain.</p></details>
+    <ul class="incl"><li>Custom design, 5 pages</li><li>CMS for your films</li><li>2 rounds of review</li><li>Launch on your domain</li></ul>
+    <details class="mas"><summary>Full quote</summary><p>Not included: copywriting, stock photos, hosting fees. Support: 30 days after launch.</p></details>
     <div class="aceptar">
-      <label class="casilla"><input type="checkbox" checked> <span>I, Duncan Heger, accept this quote and the <a href="#" onclick="return false">terms of service</a>.</span></label>
-      <button class="btn" onclick="ir('accepted')">Accept the quote</button>
+      <label class="casilla"><input type="checkbox" checked> <span>I accept the quote and the <a href="#" onclick="return false">terms</a>.</span></label>
+      <button class="btn" onclick="ir('accepted')">Accept</button>
     </div>${pieFoco}</main>`
 }
 
 function accepted() {
   return `<main class="foco">${topFoco}${proceso(2)}
     <div class="ok-grande">${ic('check')}</div>
-    <h1>You're in. Let's make it happen.</h1>
-    <p class="intro">Your first invoice is ready. The project starts as soon as the payment comes in. A copy is on its way to your email.</p>
+    <h1>You're in</h1>
+    <p class="intro">Pay the first invoice to start.</p>
     <section class="factura">
-      <div class="fila"><div><span class="lbl" style="margin:0">First payment · 50%</span><div class="num">Invoice F-2026-81 · due Dec 30, 2026</div></div><span class="tag aviso">Due</span></div>
+      <div class="fila"><span class="num">F-2026-81 · due Dec 30</span><span class="tag aviso">Due</span></div>
       <div class="importe">$1,750</div>
       <dl class="pagar">
-        <div><dt>Bank</dt><dd>Wise · USD account</dd></div>
-        <div><dt>Account holder</dt><dd>Joel Schneider Mena</dd></div>
-        <div><dt>Routing (ACH / wire)</dt><dd>084009519 <button class="copiar">Copy</button></dd></div>
-        <div><dt>Account number</dt><dd>•••• 3701 <button class="copiar">Copy</button></dd></div>
-        <div style="grid-column:1/-1"><dt>Reference</dt><dd>F-2026-81 <button class="copiar">Copy</button></dd></div>
+        <div><dt>Routing</dt><dd>084009519 <button class="copiar">Copy</button></dd></div>
+        <div><dt>Account</dt><dd>•••• 3701 <button class="copiar">Copy</button></dd></div>
       </dl>
-      <div class="acc"><a class="btn btn--sec btn--peq" href="#" onclick="return false">View invoice ↗</a><a class="btn btn--sec btn--peq" href="#" onclick="return false">Download PDF</a></div>
+      <div class="acc"><a class="btn btn--sec btn--peq" href="#" onclick="return false">Invoice PDF</a></div>
     </section>
-    <div class="siguiente"><button class="btn" onclick="ir('app-material')">Go to your project →</button><span class="faint" style="font-size:14px">Bookmark this page: it's your project from now on.</span></div>
+    <div class="siguiente"><button class="btn" onclick="ir('app-material')">Go to your project →</button></div>
     ${pieFoco}</main>`
 }
 
@@ -360,10 +357,10 @@ const NAV = [['inicio', 'Overview', 'inicio'], ['review', 'Review', 'review'], [
 
 function accesos(e) {
   const a = [
-    { k: 'drive', t: 'Drive folder', s: 'Upload your files', on: true },
-    { k: 'review', t: 'Review mode', s: e.revision ? (e.live ? 'All rounds done' : 'Round 2 · your turn') : 'Opens around Dec 15', on: e.revision, aviso: e.revision && !e.live },
-    { k: 'web', t: 'Live site', s: e.live ? 'duncanheger.com' : 'Available at launch', on: e.live },
-    { k: 'facturas', t: 'Invoices', s: e.debe ? '1 due · $1,750' : '1 of 2 paid', on: true, aviso: e.debe, ver: 'facturas' },
+    { k: 'drive', t: 'Drive', s: 'Your files', on: true },
+    { k: 'review', t: 'Review mode', s: e.revision ? (e.live ? 'Done' : 'Your turn') : 'From Dec 15', on: e.revision, aviso: e.revision && !e.live },
+    { k: 'web', t: 'Live site', s: e.live ? 'duncanheger.com' : 'At launch', on: e.live },
+    { k: 'facturas', t: 'Invoices', s: e.debe ? '$1,750 due' : '1 of 2 paid', on: true, aviso: e.debe, ver: 'facturas' },
   ]
   return `<div class="accesos">${a.map(x => `<a class="acceso ${x.on ? '' : 'off'} ${x.aviso ? 'aviso' : ''}" href="#" onclick="${x.ver ? `ver('${x.ver}');` : ''}return false">
     <span class="ic">${ic(x.k)}</span>${x.on && !x.ver ? `<span class="flecha">${ic('flecha')}</span>` : ''}
@@ -379,17 +376,15 @@ function vistaInicio(e) {
   return `${accesos(e)}
   <div class="rej">
     <div class="col">
-      <section class="ahora"><span class="lbl">Now</span><h2>${t}</h2><p>${txt}</p>
+      <section class="ahora"><h2>${t}</h2><p>${txt}</p>
         <div class="acc"><a class="btn" href="#" onclick="return false">${b} →</a></div></section>
       <section class="card"><h3>Latest from Joel</h3><div class="nota"><span class="avatar">JS</span><p>${e.nota[0]}<small>${e.nota[1]}</small></p></div></section>
-      <section class="card"><h3>Your to-do <small>${todo.filter(x => x[1]).length} of ${todo.length} done</small></h3>
-        <ul class="check">${todo.map(([x, h, f]) => `<li class="${h ? 'hecho' : ''}"><span class="o">${h ? '✓' : ''}</span><span>${x}</span><small>${h ? f : ''}</small></li>`).join('')}</ul></section>
+      <section class="card"><h3>Your to-do <small>${todo.filter(x => x[1]).length}/${todo.length}</small></h3>
+        <ul class="check">${todo.map(([x, h]) => `<li class="${h ? 'hecho' : ''}"><span class="o">${h ? '✓' : ''}</span><span>${x}</span></li>`).join('')}</ul></section>
     </div>
     <div class="col">
-      <section class="card"><h3>Coming up</h3><ul class="fechas">${fechas.map(([m, d, x, s]) => `<li><span class="dia"><small>${m}</small><b>${d}</b></span><span>${x}<small>${s}</small></span></li>`).join('')}</ul></section>
-      <section class="card"><h3>Payments <a href="#" onclick="ver('facturas');return false">All invoices</a></h3><ul class="pagos-mini">
-        <li><span>First payment<small>F-2026-81 · paid Dec 2</small></span><span class="d">$1,750 <span class="tag ok">Paid</span></span></li>
-        <li><span>Final payment<small>${e.live ? 'F-2027-3 · due Jan 12' : 'Invoiced at launch'}</small></span><span class="d">$1,750 <span class="tag ${e.live ? 'aviso' : ''}">${e.live ? 'Due' : 'Not yet'}</span></span></li></ul></section>
+      <section class="card"><h3>Coming up</h3><ul class="fechas">${fechas.map(([m, d, x, s]) => `<li><span class="dia"><small>${m}</small><b>${d}</b></span><span>${x}</span></li>`).join('')}</ul></section>
+
     </div>
   </div>`
 }
@@ -460,7 +455,7 @@ function app(k) {
     </aside>
     <main class="cont">
       <div class="movil-top"><span class="logo">joel schneider<i>_</i></span><span class="avatar">JS</span></div>
-      <header class="cab"><div><h1>${titulos[pestana][0]}</h1><p>${titulos[pestana][1]}</p></div><span class="estado">${e.etiqueta}</span></header>
+      <header class="cab"><div><h1>${titulos[pestana][0]}</h1></div><span class="estado">${e.etiqueta}</span></header>
       ${proceso(e.paso)}
       ${vista}
     </main>
