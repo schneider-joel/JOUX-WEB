@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client portal · prototipo</title>
+<!-- Prototipo del portal del cliente de Custom Websites (2026-11-30). Estático, datos inventados. La barra de arriba
+     («Prototipo») no es del portal: sirve para saltar entre pantallas. Tipografía y colores, los de joelschneider.io. -->
+<style>
+@font-face { font-family: 'Geist'; font-weight: 400 600; src: url(../public/fonts/joel/geist.woff2) format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 400 500; src: url(../public/fonts/joel/geist-mono.woff2) format('woff2'); }
+:root {
+  --bg: #0B0B0B; --ink: #EDEDEC; --muted: #A3A3A0; --faint: #6E6E6B; --line: rgba(237,237,236,.1); --line2: rgba(237,237,236,.18);
+  --ok: #3DD68C; --warn: #F5B94A; --card: rgba(237,237,236,.03);
+  --label: 500 11px/1.2 'Geist Mono', ui-monospace, monospace; --ease: cubic-bezier(.22,1,.36,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-underline-offset: 3px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Barra del prototipo (no forma parte del portal) */
+.proto { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 10px 16px; background: #1A1A19; border-bottom: 1px solid var(--line2); scrollbar-width: none; }
+.proto b { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--warn); margin-right: 8px; white-space: nowrap; }
+.proto button { flex: none; border: 1px solid var(--line2); background: transparent; border-radius: 99px; padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.proto button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Portal */
+.pz { max-width: 1040px; margin: 0 auto; padding: 44px 22px 72px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; }
+.logo { font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
+.logo i { font-style: normal; color: var(--muted); }
+.quien { font-size: 13px; color: var(--muted); }
+.lbl { display: block; margin: 0 0 12px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0 0 6px; font-weight: 500; letter-spacing: -.025em; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.03; text-wrap: balance; }
+.sub { margin: 0 0 36px; color: var(--muted); font-size: 15px; }
+
+/* Progreso */
+.prog ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.prog li { display: flex; flex-direction: column; gap: 10px; color: var(--faint); font-size: 13px; }
+.prog .seg { height: 4px; border-radius: 99px; background: var(--line); }
+.prog li.hecho { color: var(--muted); }
+.prog li.hecho .seg { background: var(--ok); }
+.prog li.actual { color: var(--ink); font-weight: 600; }
+.prog li.actual .seg { background: linear-gradient(90deg, var(--ok) 50%, var(--line) 50%); }
+.prog .movil { display: none; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.prog { margin-bottom: 30px; }
+
+/* Rejilla: principal + lateral */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.ahora { padding: 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.ahora h2 { margin: 0 0 8px; font-weight: 500; letter-spacing: -.02em; font-size: clamp(25px, 3.6vw, 32px); line-height: 1.1; text-wrap: balance; }
+.ahora > p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.importe { margin: 22px 0 0 !important; color: var(--ink) !important; font-weight: 500; letter-spacing: -.02em; font-size: 40px !important; line-height: 1; font-variant-numeric: tabular-nums; }
+.acc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 22px; border-radius: 99px; background: var(--ink); color: var(--bg); border: 0; font-weight: 500; font-size: 15px; text-decoration: none; cursor: pointer; }
+.btn--sec { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
+.acc > a:not(.btn) { font-size: 15px; }
+
+.card { padding: 22px; border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+.card h3 { margin: 0 0 14px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; gap: 10px; }
+.card h3 small { font: inherit; color: var(--faint); text-transform: none; letter-spacing: 0; font-family: 'Geist', sans-serif; font-size: 12.5px; }
+
+/* Novedad de Joel */
+.nota { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: #2A2A28; display: grid; place-items: center; font-size: 13px; font-weight: 500; }
+.nota p { margin: 0; font-size: 15px; }
+.nota small { display: block; margin-top: 4px; color: var(--faint); font-size: 12.5px; }
+
+/* Formulario */
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; margin-top: 26px; }
+.form .ancho { grid-column: 1 / -1; }
+.campo label { display: block; margin-bottom: 6px; font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.campo input, .campo select { width: 100%; min-height: 46px; padding: 10px 14px; background: transparent; border: 1px solid var(--line2); border-radius: 10px; font-size: 15.5px; }
+.campo input::placeholder { color: var(--faint); }
+.campo small { display: block; margin-top: 6px; color: var(--faint); font-size: 12.5px; }
+.tipo { display: inline-flex; padding: 3px; border: 1px solid var(--line2); border-radius: 99px; }
+.tipo button { border: 0; background: transparent; padding: 7px 16px; border-radius: 99px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.tipo button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Presupuesto corto */
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; margin: 24px 0 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cifras dt { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.cifras dd { margin: 0; font-size: 15px; line-height: 1.45; }
+.cifras .grande { font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
+.cifras small { color: var(--muted); font-size: 12.5px; }
+.incl { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; font-size: 15px; }
+.incl li::before { content: '✓'; color: var(--ok); margin-right: 10px; }
+.casilla { display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; font-size: 14.5px; color: var(--muted); }
+.casilla input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); }
+
+/* Listas con estado */
+.check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.check li { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; }
+.o { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; font-size: 11px; }
+.check li.hecho .o { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.check li.hecho span:nth-child(2) { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
+.check small { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
+
+/* Enlaces del proyecto */
+.links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.links li + li { border-top: 1px solid var(--line); }
+.links a { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 0; text-decoration: none; }
+.links li:first-child a { padding-top: 0; }
+.links .ic { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+.links b { display: block; font-weight: 500; font-size: 14.5px; }
+.links small { color: var(--faint); font-size: 12.5px; }
+.links .flecha { color: var(--muted); }
+.links li.off a { pointer-events: none; }
+.links li.off b { color: var(--faint); }
+
+/* Revisiones */
+.rondas { list-style: none; margin: 0; padding: 0; }
+.rondas li { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; }
+.rondas li + li { border-top: 1px solid var(--line); }
+.rondas li:first-child { padding-top: 0; }
+.rondas .r { font: 500 13px/1 'Geist Mono', monospace; width: 44px; height: 32px; border: 1px solid var(--line2); border-radius: 8px; display: grid; place-items: center; }
+.rondas b { display: block; font-weight: 500; font-size: 15px; }
+.rondas small { color: var(--faint); font-size: 13px; }
+.tag { font: var(--label); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
+.tag.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.tag.aviso { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+
+/* Recorrido */
+.rec { list-style: none; margin: 0; padding: 0; position: relative; }
+.rec li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; padding: 0 0 16px; font-size: 14.5px; position: relative; }
+.rec li::before { content: ''; position: absolute; left: 8px; top: 18px; bottom: 0; width: 1px; background: var(--line); }
+.rec li:last-child::before { display: none; }
+.rec .p { width: 17px; height: 17px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--line2); background: var(--bg); position: relative; }
+.rec li.hecho .p { background: var(--ok); border-color: var(--ok); }
+.rec li.actual .p { border-color: var(--ok); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 9px var(--ok); }
+.rec li.luego { color: var(--faint); }
+.rec small { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
+.rec em { display: block; font-style: normal; color: var(--faint); font-size: 12.5px; }
+
+/* Pagos */
+.pagos { list-style: none; margin: 0; padding: 0; }
+.pagos li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; }
+.pagos li:first-child { padding-top: 0; }
+.pagos li + li { border-top: 1px solid var(--line); }
+.pagos b { font-weight: 500; font-size: 14.5px; }
+.pagos small { color: var(--faint); font-size: 12.5px; }
+.pagos .cifra { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; }
+.pagos a { font-size: 13px; color: var(--muted); }
+.dato { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+.peq { margin: 10px 0 0; font-size: 12.5px; color: var(--faint); }
+
+.pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+.pie a { color: var(--muted); }
+.dominio { display: flex; align-items: center; gap: 8px; margin-top: 18px !important; color: var(--ink) !important; font-size: 15px !important; }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .pz { padding: 28px 16px 56px; }
+  .top { margin-bottom: 32px; }
+  .prog .nom { display: none; }
+  .prog ol { gap: 4px; }
+  .prog .movil { display: block; }
+  .ahora { padding: 24px 20px; }
+  .form, .incl { grid-template-columns: 1fr; }
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .cifras > div:first-child { grid-column: 1 / -1; }
+  .acc .btn { width: 100%; justify-content: center; }
+  .importe { font-size: 34px !important; }
+}
+</style>
+</head>
+<body>
+<nav class="proto" aria-label="Pantallas del prototipo">
+  <b>Prototipo</b>
+</nav>
+<main class="pz" id="portal"></main>
+
+<script>
+const PASOS = ['Details', 'Quote', 'Kick-off', 'Material', 'Build', 'Review', 'Launch']
+const PANTALLAS = [
+  { k: 'details', nombre: '1 · Datos fiscales' },
+  { k: 'quote', nombre: '2 · Presupuesto' },
+  { k: 'pay', nombre: '3 · Pago 1' },
+  { k: 'material', nombre: '4 · Material' },
+  { k: 'build', nombre: '5 · Construcción' },
+  { k: 'review', nombre: '6 · Revisión' },
+  { k: 'launch', nombre: '7 · Lanzamiento' },
+  { k: 'done', nombre: '8 · Terminado' },
+]
+const PASO = { details: 0, quote: 1, pay: 2, material: 3, build: 4, review: 5, launch: 6, done: 7 }
+
+const ahora = {
+  details: () => `
+    <span class="lbl">Step 1 · About 1 minute</span>
+    <h2>First, your billing details</h2>
+    <p>They go on your invoices. Then you'll see the quote and can accept it.</p>
+    <form class="form" onsubmit="ir('quote');return false">
+      <div class="ancho"><div class="tipo" role="group" aria-label="Billing as">
+        <button type="button" aria-pressed="true">Company</button><button type="button" aria-pressed="false">Individual</button></div></div>
+      <div class="campo ancho"><label for="f1">Company name</label><input id="f1" value="Stadium Creative Group LLC"></div>
+      <div class="campo"><label for="f2">Tax ID <span style="text-transform:none">(optional)</span></label><input id="f2" placeholder="EIN, VAT number…"><small>Leave it empty if you don't have one.</small></div>
+      <div class="campo"><label for="f3">Country</label><select id="f3"><option>United States</option><option>Spain</option><option>United Kingdom</option></select></div>
+      <div class="campo ancho"><label for="f4">Address</label><input id="f4" value="1809 7th St. APT 7, Santa Monica, CA 90401"></div>
+      <div class="campo ancho"><label for="f5">Email for invoices</label><input id="f5" value="duncan@stadiumcreativegroup.com"></div>
+      <div class="acc ancho" style="margin-top:6px"><button class="btn">Continue to the quote →</button></div>
+    </form>`,
+  quote: () => `
+    <span class="lbl">Step 2 · Valid until Dec 23, 2026</span>
+    <h2>Your quote</h2>
+    <p>Take a look and accept it to get started.</p>
+    <dl class="cifras">
+      <div><dt>Price</dt><dd class="grande">$3,500</dd><dd><small>No VAT</small></dd></div>
+      <div><dt>Payment</dt><dd>$1,750 to start<br>$1,750 at launch</dd></div>
+      <div><dt>Timing</dt><dd>4 weeks from kick-off</dd></div>
+    </dl>
+    <ul class="incl"><li>Custom design, 5 pages</li><li>Responsive build with motion</li><li>CMS for your films</li><li>Launch on your domain</li></ul>
+    <p style="margin-top:14px"><a href="#" onclick="return false">See the full quote</a></p>
+    <label class="casilla"><input type="checkbox" checked> <span>I, Duncan Heger, accept the quote and the <a href="#" onclick="return false">terms of service</a>.</span></label>
+    <div class="acc"><button class="btn" onclick="ir('pay')">Accept the quote</button></div>`,
+  pay: () => `
+    <span class="lbl">Step 3 · Kick-off</span>
+    <h2>Pay the first invoice to start</h2>
+    <p>The project starts as soon as the payment comes in.</p>
+    <p class="importe">$1,750</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">View invoice ↗</a><a href="#pagos">How to pay ↓</a></div>`,
+  material: () => `
+    <span class="lbl">Step 4 · Material</span>
+    <h2>Send me what is missing</h2>
+    <p>Upload it to your folder. I start with whatever is there.</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">Open your folder ↗</a><span style="color:var(--muted);font-size:14px">2 of 5 done</span></div>`,
+  build: () => `
+    <span class="lbl">Step 5 · Build</span>
+    <h2>Building your site</h2>
+    <p>Follow it as it grows. Nothing to do on your side yet.</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">See the work in progress ↗</a></div>`,
+  review: () => `
+    <span class="lbl">Step 6 · Review · Round 2 of 2</span>
+    <h2>Your turn to review</h2>
+    <p>Open the site and leave your notes right on it. Round 1 is applied.</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">Open review mode ↗</a><a href="#rondas">What changed ↓</a></div>`,
+  launch: () => `
+    <span class="lbl">Step 7 · Launch</span>
+    <h2>Your site is live</h2>
+    <p>Only the final payment is left.</p>
+    <p class="dominio"><span class="punto"></span>duncanheger.com · connected</p>
+    <p class="importe">$1,750</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">View invoice ↗</a><a href="#" onclick="return false">Visit your site ↗</a></div>`,
+  done: () => `
+    <span class="lbl">Completed</span>
+    <h2>All done. Thank you.</h2>
+    <p>Your site is live and fully paid. This page stays here with your invoices and links.</p>
+    <p class="dominio"><span class="punto"></span>duncanheger.com · connected</p>
+    <div class="acc"><a class="btn" href="#" onclick="return false">Visit your site ↗</a></div>`,
+}
+
+const NOTAS = {
+  details: null, quote: null,
+  pay: ['Thanks for accepting, Duncan. The invoice is ready below.', 'Today'],
+  material: ['Got the logo, thanks! Still need the film list with the Vimeo links.', 'Dec 4'],
+  build: ['Home and Work are taking shape. The films page is next.', 'Dec 11'],
+  review: ['Round 1 notes are in: 9 changes applied. Have a look at the new menu.', 'Dec 18'],
+  launch: ['We are live! The domain is connected and SSL is on.', 'Jan 8'],
+  done: ['Thanks for everything, Duncan. Enjoy the new site.', 'Jan 12'],
+}
+
+function pendientes(p) {
+  const items = [
+    ['Logo in SVG', p >= 3, 'Dec 3'], ['Brand colours', p >= 3, 'Dec 3'],
+    ['Film list with Vimeo links', p >= 4, 'Dec 6'], ['Bio for the About page', p >= 4, 'Dec 6'], ['Domain access', p >= 6, 'Jan 7'],
+  ]
+  const hechos = items.filter(i => i[1]).length
+  return `<section class="card"><h3>Your to-do <small>${hechos} of ${items.length} done</small></h3>
+    <ul class="check">${items.map(([t, h, f]) => `<li class="${h ? 'hecho' : ''}"><span class="o">${h ? '✓' : ''}</span><span>${t}</span><small>${h ? f : ''}</small></li>`).join('')}</ul></section>`
+}
+
+function rondas(p) {
+  const r = [
+    ['R1', 'First version', 'Opened Dec 15 · 9 notes, all applied', p >= 5 ? '<span class="tag ok">Applied</span>' : ''],
+    ['R2', 'Second version', p === 5 ? 'Opened Dec 18 · waiting for your notes' : 'Opened Dec 18 · 3 notes, all applied', p === 5 ? '<span class="tag aviso">Your turn</span>' : '<span class="tag ok">Applied</span>'],
+  ]
+  return `<section class="card" id="rondas"><h3>Revisions <small>2 rounds included</small></h3>
+    <ul class="rondas">${r.map(([n, t, s, tag]) => `<li><span class="r">${n}</span><span><b>${t}</b><small>${s}</small></span>${tag}</li>`).join('')}</ul></section>`
+}
+
+function recorrido(p) {
+  const pasos = [
+    ['Quote accepted', 'Nov 30'], ['First payment received', 'Dec 2'], ['Material in', 'Dec 6'],
+    ['First version ready', 'Dec 15', 'Round 1 of review'], ['Final version approved', 'Jan 5'], ['Launch', 'Jan 8'], ['Final payment', 'Jan 12'],
+  ]
+  // Qué hito del recorrido está «ahora» en cada paso del portal
+  const actual = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 6, 7: 7 }[p]
+  return `<section class="card"><h3>Timeline <small>4 weeks from kick-off</small></h3>
+    <ul class="rec">${pasos.map(([t, f, e], i) => {
+      const cls = i < actual ? 'hecho' : i === actual ? 'actual' : 'luego'
+      return `<li class="${cls}"><span class="p"></span><span>${t}${e && cls !== 'luego' ? `<em>${e}</em>` : ''}</span><small>${cls === 'luego' ? 'est. ' + f : f}</small></li>`
+    }).join('')}</ul></section>`
+}
+
+function enlaces(p) {
+  const l = [
+    ['▢', 'Project folder', 'Google Drive · upload your files here', p >= 2],
+    ['◐', 'Work in progress', 'Review mode · leave notes on the site', p >= 4],
+    ['◎', 'Your live site', 'duncanheger.com', p >= 6],
+    ['§', 'Quote and terms', 'Accepted Nov 30 · terms v2', p >= 2],
+  ]
+  return `<section class="card"><h3>Project links</h3>
+    <ul class="links">${l.map(([ic, t, s, on]) => `<li class="${on ? '' : 'off'}"><a href="#" onclick="return false"><span class="ic">${ic}</span><span><b>${t}</b><small>${on ? s : 'Available later'}</small></span><span class="flecha">${on ? '↗' : ''}</span></a></li>`).join('')}</ul></section>`
+}
+
+function pagos(p) {
+  const f1 = p >= 2, c1 = p >= 3, f2 = p >= 6, c2 = p >= 7
+  const fila = (n, t, hay, cob, num, fecha) => `<li><span><b>${t}</b><br><small>${hay ? `${num} · ${cob ? 'paid ' + fecha : 'due ' + fecha}` : n === 1 ? 'Invoiced when you accept' : 'Invoiced at launch'}</small></span>
+    <span class="cifra">$1,750<br>${hay ? `<span class="tag ${cob ? 'ok' : 'aviso'}">${cob ? 'Paid' : 'Due'}</span>` : '<span class="tag">Not yet</span>'}</span>
+    ${hay ? '<a href="#" onclick="return false">Download PDF</a>' : ''}</li>`
+  return `<section class="card" id="pagos"><h3>Payments</h3><ul class="pagos">
+    ${fila(1, 'First payment · 50%', f1, c1, 'F-2026-81', c1 ? 'Dec 2' : 'Dec 30')}
+    ${fila(2, 'Final payment · 50%', f2, c2, 'F-2027-3', c2 ? 'Jan 12' : 'Feb 7')}
+    </ul>${f1 && !c2 ? `<p class="peq" style="margin-top:14px"><b style="color:var(--muted);font-weight:500">How to pay</b><br>Wise USD account · ACH or wire<br>Routing 084009519 · Account ending 3701</p>` : ''}</section>`
+}
+
+function datos(p) {
+  return `<section class="card"><h3>Billing details ${p >= 1 ? '<small><a href="#" onclick="return false">Edit</a></small>' : ''}</h3>
+    ${p >= 1 ? `<p class="dato">Stadium Creative Group LLC\n1809 7th St. APT 7\nSanta Monica, CA 90401\nUnited States</p>` : `<p class="dato" style="color:var(--faint)">Fill them in above to continue.</p>`}</section>`
+}
+
+function nota(k) {
+  const n = NOTAS[k]
+  if (!n) return ''
+  return `<section class="card"><h3>Latest from Joel</h3><div class="nota"><span class="avatar">JS</span><p>${n[0]}<small>${n[1]}</small></p></div></section>`
+}
+
+function pintar(k) {
+  const p = PASO[k]
+  const prog = PASOS.map((s, i) => `<li class="${i < p ? 'hecho' : i === p ? 'actual' : ''}"><span class="seg"></span><span class="nom">${s}</span></li>`).join('')
+  const principal = [
+    `<section class="ahora" aria-live="polite">${ahora[k]()}</section>`,
+    nota(k),
+    p >= 3 && p < 7 ? pendientes(p) : '',
+    p >= 5 ? rondas(p) : '',
+    p >= 2 ? recorrido(p) : '',
+  ].join('')
+  const lateral = [p >= 2 ? enlaces(p) : '', pagos(p), datos(p)].join('')
+  document.getElementById('portal').innerHTML = `
+    <header class="top"><span class="logo">joel schneider<i>_</i></span><span class="quien">Duncan Heger</span></header>
+    <h1>Website for Duncan Heger</h1>
+    <p class="sub">Custom website · started ${p >= 2 ? 'Nov 30, 2026' : 'when you accept'}</p>
+    <section class="prog" aria-label="Step ${Math.min(p + 1, 7)} of 7"><ol>${prog}</ol>
+      <p class="movil">${p > 6 ? 'Completed' : `Step ${p + 1} of 7 · ${PASOS[p]}`}</p></section>
+    <div class="grid"><div class="col">${principal}</div><aside class="col">${lateral}</aside></div>
+    <footer class="pie"><span>Questions? Reply to my email or write to <a href="#" onclick="return false">joel@joelschneider.io</a></span><span>Made by Joel Schneider</span></footer>`
+  document.querySelectorAll('.proto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k))
+  try { localStorage.setItem('proto-portal', k) } catch {}
+}
+function ir(k) { pintar(k); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+
+const nav = document.querySelector('.proto')
+PANTALLAS.forEach(s => { const b = document.createElement('button'); b.textContent = s.nombre; b.dataset.k = s.k; b.onclick = () => ir(s.k); nav.appendChild(b) })
+let inicio = 'details'
+try { inicio = localStorage.getItem('proto-portal') || 'details' } catch {}
+pintar(PASO[inicio] !== undefined ? inicio : 'details')
+</script>
+</body>
+</html>
