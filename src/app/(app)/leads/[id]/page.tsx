@@ -4,7 +4,7 @@ import { Fragment } from 'react'
 import { ETAPAS_LEAD_VISTA, ETIQUETA_ESTADO, PARA_EMPEZAR, esEstadoLead, estadoLead, etapaLead, presupuestoCaducado, presupuestoEsperando, fechaHora, hace, type Evento, type Lead, type Mensaje } from '@/lib/leads'
 import { remitenteLead } from '@/lib/remitentes'
 import { nombreProyecto, precioPropuesto, type ClienteFiscal } from '@/lib/ganado'
-import { MARCAS_TREATMENT } from '@/lib/seguimiento'
+import { bienvenidaHecha, MARCAS_TREATMENT, PORTAL_MARCAS } from '@/lib/seguimiento'
 import { textoEvento } from '@/lib/eventos-texto'
 import CambiarEstado from './cambiar-estado'
 import AccionesLead from './ganado'
@@ -52,8 +52,10 @@ export default async function LeadPage({ params }: { params: { id: string } }) {
   const interes = Object.entries(lead.interes || {}).filter(([, v]) => v != null && v !== '')
   const campos = Object.entries(lead.campos || {})
   const msgs = (mensajes || []) as Mensaje[]
-  const bienvenidaEnviada = msgs.some(m => m.plantilla === 'proyecto.bienvenida' && m.estado === 'enviado')
-  const bienvenidaConFactura = (eventos || []).some(e => e.tipo === 'mensaje.enviado' && e.datos?.plantilla === 'proyecto.bienvenida' && e.datos?.factura)
+  const bienvenidaEnviada = bienvenidaHecha(lead.marca, msgs.filter(m => m.estado === 'enviado').map(m => m.plantilla))
+  // En el portal, la confirmación del presupuesto ya lleva la factura del pago 1 (se emite al aceptar).
+  const confirmacionPortal = PORTAL_MARCAS.includes(lead.marca) && msgs.some(m => m.plantilla === 'presupuesto.aceptado' && m.estado === 'enviado')
+  const bienvenidaConFactura = confirmacionPortal || (eventos || []).some(e => e.tipo === 'mensaje.enviado' && e.datos?.plantilla === 'proyecto.bienvenida' && e.datos?.factura)
   const facturaPendiente = !!proyecto && proyecto.precio_cerrado != null && bienvenidaEnviada && !bienvenidaConFactura && !msgs.some(m => m.plantilla === 'factura.pago' && m.estado === 'enviado')
   // Adjuntos de las respuestas (bucket privado `leads`): enlaces firmados de 1 h, pedidos de una vez.
   const adjuntosMsg = msgs.flatMap(m => (m.adjuntos || []).map(a => ({ ...a, mensaje: m.id })))

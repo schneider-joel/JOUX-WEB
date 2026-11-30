@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { supabaseServer as sb } from '@/lib/supabase-server'
 import { cargarSeguimiento } from '@/lib/seguimiento-datos'
-import { fasesDe, MARCAS_TREATMENT } from '@/lib/seguimiento'
+import { bienvenidaHecha, fasesDe, MARCAS_TREATMENT } from '@/lib/seguimiento'
 import { esFaseProyecto, type FaseProyecto } from '@/lib/leads'
 import { aProyectoAgencia } from '@/lib/marcas'
 import { estadoPrueba } from '@/lib/prueba-gratis'
@@ -118,7 +118,7 @@ export default async function ProyectoPage({ params }: { params: { id: string } 
     remitente: lead ? remitenteLead(lead.marca, lead.idioma) : null,
     enlaces,
     // Webs y treatments que vienen de un lead: la bienvenida (con la factura del pago 1) se envía desde la ficha del lead.
-    bienvenidaPendiente: !!lead && (cerrado || MARCAS_TREATMENT.includes(p.marca || '')) && !msgs.some(m => m.plantilla === 'proyecto.bienvenida' && m.estado === 'enviado'),
+    bienvenidaPendiente: !!lead && (cerrado || MARCAS_TREATMENT.includes(p.marca || '')) && !bienvenidaHecha(p.marca, msgs.filter(m => m.estado === 'enviado').map(m => m.plantilla)),
     hilo,
     historial: evs.slice().reverse().filter(e => !['ia.borrador', 'mensaje.descartado', 'lead.estado'].includes(e.tipo)).slice(0, 40).map(e => ({ clave: e.id, tipo: e.tipo, fecha: e.created_at, texto: textoEvento(e), aviso: ['web.error', 'mensaje.rebotado', 'prueba.error'].includes(e.tipo) })),
   }

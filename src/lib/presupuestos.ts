@@ -19,7 +19,8 @@ import { htmlConfirmacionPortal } from '@/lib/email-portal'
 
 // Marcas cuyo enlace de presupuesto sigue vivo como portal del cliente tras aceptar (src/lib/portal.ts). Custom
 // primero (Duncan Heger, 2026-11-25); Arkevo y Cartela, más adelante.
-export const PORTAL_MARCAS = ['custom']
+import { PORTAL_MARCAS } from '@/lib/seguimiento'
+export { PORTAL_MARCAS }
 
 export const PUBLICA = 'https://joux-web.vercel.app'
 // Con el subdominio de la marca si tiene (presupuesto.arkevostudio.com/<token>); si no, el de Joux Hub.

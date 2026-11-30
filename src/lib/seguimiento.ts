@@ -24,6 +24,13 @@ export const DIAS_ALERTA: Record<FaseProyecto, number | null> = {
   confirmado: 3, material: 5, comenzado: 10, revision: 4, cambios: 4, entregado: 30, cerrado: null,
 }
 
+// Marcas con portal del cliente (src/lib/portal.ts; aquí y no en presupuestos.ts para poder usarla en el navegador).
+export const PORTAL_MARCAS = ['custom']
+// ¿Ya recibió la bienvenida? En las marcas con portal, la confirmación del presupuesto aceptado hace de bienvenida: lleva
+// el enlace del portal (con Drive y la factura del pago 1), así que no se propone otra (decisión de Joel, 2026-11-30).
+export const bienvenidaHecha = (marca: string | null | undefined, enviadas: (string | null | undefined)[]) =>
+  enviadas.includes('proyecto.bienvenida') || (PORTAL_MARCAS.includes(marca || '') && enviadas.includes('presupuesto.aceptado'))
+
 export type ProyectoSeguimiento = {
   id: number
   nombre: string
@@ -162,7 +169,7 @@ export function estadoDe(p: ProyectoSeguimiento, pago1Cobrado: boolean): Estado 
   const toca = queToca(p, parado)
   if (toca?.startsWith('Parado')) return { k: 'parado', texto: conDias('Parado: manda un recordatorio', d) }
   if (toca) return { k: 'tu', texto: toca }
-  if (p.fase === 'confirmado') return { k: 'tu', texto: 'Enviar la bienvenida' }
+  if (p.fase === 'confirmado' && !bienvenidaHecha(p.marca, p.emails.filter(e => !e.error).map(e => e.plantilla))) return { k: 'tu', texto: 'Enviar la bienvenida' }
   // Carta en revisión con correcciones del cliente: van al agente con «Repetir».
   if (p.marca === 'cartela' && (p.fase === 'revision' || p.fase === 'cambios') && p.correcciones.length) return { k: 'tu', texto: 'Correcciones del cliente: pásalas al agente con «Repetir»' }
   if (p.fase === 'cambios') return { k: 'tu', texto: 'Aplicar cambios y preparar la siguiente ronda' }
@@ -170,6 +177,7 @@ export function estadoDe(p: ProyectoSeguimiento, pago1Cobrado: boolean): Estado 
   const espera = p.fase === 'material' ? 'Esperando el pago 1'
     : p.fase === 'comenzado' ? enMarcha(p)
     : p.fase === 'revision' ? (p.marca === 'cartela' ? 'En revisión: esperando correcciones o el OK del cliente' : 'Esperando comentarios del cliente')
+    : p.fase === 'confirmado' ? 'Esperando el pago 1'
     : p.fase === 'entregado' ? 'Esperando el cobro final' : 'Sin etapa'
   return { k: parado ? 'parado' : 'espera', texto: conDias(espera, d) }
 }
