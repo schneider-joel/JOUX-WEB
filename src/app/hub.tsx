@@ -30,6 +30,10 @@ import { supabase, batchQuery, Compra, Cuenta, Crypto, Factura, PresupuestoItem,
 const agrupar = { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions
 const fmt = (n: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0, ...agrupar }).format(Math.round(n))
 const fmt2 = (n: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, ...agrupar }).format(n)
+// Cantidad de una cripto: hasta 8 decimales, sin ceros de relleno (3,5 · 0,00587097).
+const fmtCantidad = (n: number) => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 8, ...agrupar }).format(n)
+// Símbolo de la tabla `crypto` → id de CoinGecko. Una moneda nueva = una línea aquí.
+const COINGECKO: Record<string, string> = { ETH: 'ethereum', BTC: 'bitcoin', ZEC: 'zcash', SOL: 'solana', USDT: 'tether', USDC: 'usd-coin' }
 // Clientes de España: " · base €350,00 + IVA €73,50 − ret. €52,50" (al resto, nada).
 const lineaImpuestos = (f: { importe: number; tipo_factura?: string | null }) => {
   const d = desgloseFactura(f)
@@ -246,7 +250,9 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
   const [cuotaAutonomo, setCuotaAutonomo] = useState(0)
   const [impuestosReales, setImpuestosReales] = useState<Reales>({})
   const [snapshots, setSnapshots] = useState<PatrimonioSnapshot[]>([])
-  const [ethPrice, setEthPrice] = useState<number>(2100)
+  // Precio en € de cada cripto por símbolo. El de ETH arranca con un valor
+  // aproximado para que el patrimonio no baile mientras llega el real.
+  const [preciosCrypto, setPreciosCrypto] = useState<Record<string, number>>({ ETH: 2100 })
   const [usdToEur, setUsdToEur] = useState<number>(0.92)
   const [mesActual, setMesActual] = useState('2026-09')
   const [presupuestoTotal, setPresupuestoTotal] = useState(1800)
@@ -326,11 +332,22 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
     })
   }, [loadData])
 
+  // Un precio por cada moneda de la tabla `crypto` (las que CoinGecko conoce).
+  const simbolosCrypto = Array.from(new Set(crypto.map(c => c.symbol.toUpperCase()))).sort().join(',')
   useEffect(() => {
-    fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=eur')
+    const simbolos = simbolosCrypto.split(',').filter(s => COINGECKO[s])
+    if (!simbolos.length) return
+    fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${simbolos.map(s => COINGECKO[s]).join(',')}&vs_currencies=eur`)
       .then(r => r.json())
-      .then(d => { const p = d?.ethereum?.eur; if (p) setEthPrice(p) })
+      .then(d => setPreciosCrypto(prev => {
+        const sig = { ...prev }
+        for (const s of simbolos) { const p = d?.[COINGECKO[s]]?.eur; if (p) sig[s] = p }
+        return sig
+      }))
       .catch(() => {})
+  }, [simbolosCrypto])
+
+  useEffect(() => {
     fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=EUR')
       .then(r => r.json())
       .then(d => { const r2 = d?.rates?.EUR; if (r2) setUsdToEur(r2) })
@@ -343,7 +360,14 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
   const huchaIrpf = huchas.find(h => h.clave === 'irpf')
   const saldoImpuestos = huchaIrpf ? huchasAsignado[huchaIrpf.id] || 0 : undefined
   const totalLiquidez = cuentas.reduce((s, c) => s + aEuros(c), 0)
-  const totalCrypto = crypto.reduce((s, c) => c.symbol === 'ETH' ? s + c.cantidad * ethPrice : s, 0)
+  // Una línea por moneda: la misma puede estar en varias filas (cartera y exchange).
+  const cryptoPorMoneda = Object.values(crypto.reduce<Record<string, { symbol: string; cantidad: number }>>((m, c) => {
+    const s = c.symbol.toUpperCase()
+    m[s] = { symbol: s, cantidad: Number(((m[s]?.cantidad || 0) + Number(c.cantidad)).toFixed(8)) }
+    return m
+  }, {})).map(c => ({ ...c, precio: preciosCrypto[c.symbol] || 0, valor: c.cantidad * (preciosCrypto[c.symbol] || 0) }))
+    .sort((a, b) => b.valor - a.valor)
+  const totalCrypto = cryptoPorMoneda.reduce((s, c) => s + c.valor, 0)
   const totalPatrimonio = totalLiquidez + totalCrypto
   // Una factura ligada a un proyecto solo debería verse/cobrarse una vez que
   // el proyecto está "Facturado" — si volvió a Activo/Completado, se oculta
@@ -743,7 +767,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
               }
               return { clave: `c${c.id}`, nombre: c.nombre, color: c.color, total: aEuros(c) + hijos.reduce((t, h) => t + aEuros(h), 0), detalle, hijos: [...(hijos.length && !hs.length ? [{ nombre: 'Disponible', total: aEuros(c) }] : []), ...hijos.flatMap(deHijo)], usd: c.moneda === 'USD' }
             }),
-            ...(totalCrypto > 0 ? [{ clave: 'crypto', nombre: 'Cripto', color: '#8A8A87', total: totalCrypto, detalle: crypto.map(c => `${c.cantidad} ${c.symbol}`).join(' · '), hijos: [] as { nombre: string; total: number }[], usd: false }] : []),
+            ...(totalCrypto > 0 ? [{ clave: 'crypto', nombre: 'Cripto', color: '#8A8A87', total: totalCrypto, detalle: cryptoPorMoneda.map(c => `${fmtCantidad(c.cantidad)} ${c.symbol}`).join(' · '), hijos: [] as { nombre: string; total: number }[], usd: false }] : []),
           ].sort((a, b) => b.total - a.total)
           // Ingresos y gastos por mes (movimientos del banco): cobros e ingresos frente a gastos menos reembolsos.
           // Los pagos a Hacienda no son gasto: salen de la hucha de impuestos (y la proyección ya resta el impuesto aparte).
@@ -845,7 +869,7 @@ export default function Hub({ children }: { children?: React.ReactNode }) {
                 variablesMes={variables.reduce((t, i) => t + Number(i.limite), 0)} pago={pago}
                 porCobrar={totalPendiente} onEdit={() => setModal({ type: 'editCuentas' })} saldoImpuestos={saldoImpuestos}
                 fijosPendientes={movsBanco.length ? (() => { const g = gastadoPorPartida(movsBanco, undefined, undefined, compartidos); return fijos.reduce((t, i) => t + Math.max(0, Number(i.limite) - (g[i.nombre] || 0)), 0) })() : null}
-                extra={crypto.map(c => ({ key: `crypto-${c.id}`, titulo: `${c.cantidad} ${c.symbol}`, linea: `€${fmt2(ethPrice)} / ${c.symbol} · precio en vivo`, monto: `€${fmt(c.symbol === 'ETH' ? c.cantidad * ethPrice : 0)}` }))} />
+                extra={cryptoPorMoneda.map(c => ({ key: `crypto-${c.symbol}`, titulo: `${fmtCantidad(c.cantidad)} ${c.symbol}`, linea: c.precio ? `€${fmt2(c.precio)} / ${c.symbol} · precio en vivo` : 'Sin precio', monto: `€${fmt(c.valor)}` }))} />
               {marcasLista.length > 0 && <MarcaCard facturas={demoMarcas ? DEMO_FACTURAS : facturas} proyectos={demoMarcas ? [] : proyectos} marcas={marcasLista} demo={demoMarcas} />}
             </div>
 
