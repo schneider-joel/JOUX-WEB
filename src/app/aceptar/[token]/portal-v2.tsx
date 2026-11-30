@@ -148,7 +148,7 @@ function Datos({ v, t }: Ctx) {
         {(['empresa', 'particular'] as const).map(k => <button key={k} type="button" aria-pressed={f.tipo === k} onClick={() => setF({ ...f, tipo: k })}>{tt[k]}</button>)}
       </div></div>
       <div className="pa-campo pa-ancho"><label htmlFor="d-nombre">{tt.nombre}</label><input id="d-nombre" required minLength={2} maxLength={200} autoComplete={f.tipo === 'empresa' ? 'organization' : 'name'} value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} /></div>
-      <div className="pa-campo pa-ancho"><label htmlFor="d-dir">{tt.direccion}</label><textarea id="d-dir" required minLength={5} maxLength={500} rows={2} autoComplete="street-address" value={f.direccion} onChange={e => setF({ ...f, direccion: e.target.value })} /></div>
+      <div className="pa-campo pa-ancho"><label htmlFor="d-dir">{tt.direccion}</label><textarea id="d-dir" required minLength={5} maxLength={500} rows={3} autoComplete="street-address" value={f.direccion} onChange={e => setF({ ...f, direccion: e.target.value })} /></div>
       <div className="pa-campo"><label htmlFor="d-pais">{tt.pais}</label>
         <select id="d-pais" value={f.pais} onChange={e => setF({ ...f, pais: e.target.value as typeof f.pais })}>{Object.entries(tt.paises).map(([k, s]) => <option key={k} value={k}>{s}</option>)}</select></div>
       <div className="pa-campo"><label htmlFor="d-nif">{tt.nif}</label><input id="d-nif" maxLength={40} required={f.pais === 'ES'} placeholder={f.pais === 'ES' ? '' : tt.opcional} value={f.nif} onChange={e => setF({ ...f, nif: e.target.value })} /></div>

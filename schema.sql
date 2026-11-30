@@ -2094,3 +2094,12 @@ ALTER TABLE facturas
 INSERT INTO clientes_fiscales (cliente, identificador, direccion, pais) VALUES ('Duncan Heger', NULL, E'1809 7th St. APT 7
 Santa Monica, CA 90401
 United States', 'EXT');
+
+-- 2026-11-30: portal del cliente v2 (Custom). El cliente rellena sus datos fiscales antes del presupuesto
+-- (presupuestos.cliente_fiscal = la ficha de clientes_fiscales que guardó) y Joel escribe en la ficha del proyecto una
+-- nota para el cliente y sus próximas fechas ([{fecha: 'AAAA-MM-DD', texto}]).
+alter table presupuestos add column if not exists cliente_fiscal text;
+alter table proyectos
+  add column if not exists nota_cliente text,
+  add column if not exists nota_cliente_at timestamptz,
+  add column if not exists fechas_cliente jsonb not null default '[]'::jsonb;

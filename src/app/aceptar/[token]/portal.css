@@ -80,6 +80,7 @@ html:has(.pa), body:has(.pa) { margin: 0; background: #0B0B0B; }
 .pa-casilla a { color: inherit; }
 
 .pa-ok { width: 44px; height: 44px; border-radius: 50%; background: var(--ok); color: var(--bg); display: grid; place-items: center; margin-bottom: 22px; }
+.pa-ok .pa-i { width: 22px; height: 22px; stroke-width: 2.4; }
 .pa-factura { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .pa-importe { margin: 14px 0 0; font-size: 40px; font-weight: 500; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .pa-pagar { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
